@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { athletesQO, athleteDisplayName, titleCaseName } from "@/lib/queries";
+import { athletesQO, athleteDisplayName, titleCaseName, type Athlete } from "@/lib/queries";
 import { TEST_TYPES } from "@/lib/domain";
 import { useActiveTeamId } from "@/hooks/use-active-team";
 import { getScopedOrgId } from "@/lib/scoped-insert";
@@ -27,6 +27,9 @@ import { toRecords } from "@/lib/csv-parse";
 import { matchCandidates, splitFullName, type RowMatchConfidence } from "@/lib/name-match";
 import { AthleteCombobox } from "@/components/athlete-combobox";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ClearPeriodsDialog } from "@/components/class-period-clear";
+import { planSyncFromFile, type ClearItem } from "@/lib/class-period-clear";
 import { Upload, Download, FileText, FileUp } from "lucide-react";
 
 type EntityKind = "athletes" | "tests" | "lifts" | "attendance" | "class_period";
@@ -124,6 +127,15 @@ function ImportPage() {
   const [activeTeamId] = useActiveTeamId();
   const qc = useQueryClient();
   const { data: athletes = [] } = useQuery(athletesQO);
+
+  // Class period import only: also take the period off kids who are in a period named in the
+  // file but not in the file. Shown as a preview first; nobody is deleted.
+  const [syncRemove, setSyncRemove] = useState(false);
+  const [syncPlan, setSyncPlan] = useState<{
+    items: ClearItem<Athlete>[];
+    labels: string[];
+    unmatched: number;
+  } | null>(null);
 
   // PDF roster path (athletes + class_period): the file is parsed into rows
   // once, then re-rendered into the same CSV text the manual-upload path
@@ -231,10 +243,28 @@ function ImportPage() {
     if (pdfRows) setText(buildCsvForKind(pdfRows, periodLabel, v));
   };
 
-  const runImport = async () => {
+  const runImport = async (skipSyncPrompt = false) => {
     if (!parsed.records.length) {
       toast.error("No rows to import");
       return;
+    }
+    if (kind === "class_period" && syncRemove && !skipSyncPrompt) {
+      const plan = planSyncFromFile(
+        athletes,
+        parsed.records.map((r, idx) => ({
+          matchedId: matchRows?.[idx]?.matchId || null,
+          period: r.class_period,
+        })),
+      );
+      if (plan.items.length) {
+        setSyncPlan({
+          items: plan.items,
+          labels: plan.labels,
+          unmatched: parsed.records.filter((_, idx) => !matchRows?.[idx]?.matchId).length,
+        });
+        return;
+      }
+      toast.info("Nobody to remove: everyone in those periods is in your file.");
     }
     setBusy(true);
     const errors: string[] = [];
@@ -662,7 +692,21 @@ function ImportPage() {
           <CardTitle className="text-base">4. Import</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button onClick={runImport} disabled={busy || !parsed.records.length}>
+          {kind === "class_period" && (
+            <label className="flex cursor-pointer items-start gap-2 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={syncRemove}
+                onCheckedChange={(v) => setSyncRemove(v === true)}
+              />
+              <span>
+                <b>Also remove the period from kids who aren’t in this file.</b> For each period in
+                your file, kids who are in that period now but aren’t listed lose it. You see a
+                preview first, and nobody is deleted.
+              </span>
+            </label>
+          )}
+          <Button onClick={() => void runImport()} disabled={busy || !parsed.records.length}>
             <Upload className="mr-2 h-4 w-4" />{" "}
             {busy
               ? "Importing…"
@@ -696,6 +740,22 @@ function ImportPage() {
           )}
         </CardContent>
       </Card>
+      <ClearPeriodsDialog
+        open={!!syncPlan}
+        onOpenChange={(v) => !v && setSyncPlan(null)}
+        items={syncPlan?.items ?? []}
+        intro={`These kids are in ${syncPlan?.labels.join(", ")} now but aren't in your file.`}
+        notice={
+          syncPlan && syncPlan.unmatched > 0
+            ? `${syncPlan.unmatched} row${syncPlan.unmatched === 1 ? "" : "s"} in your file didn't match anyone. If a name is misspelled, that kid could be on this list by mistake. Cancel and fix the file or the match first if you see someone who should stay.`
+            : undefined
+        }
+        confirmLabel={`Remove ${syncPlan?.items.length ?? 0} and import`}
+        onCleared={() => {
+          setSyncPlan(null);
+          void runImport(true);
+        }}
+      />
     </div>
   );
 }
