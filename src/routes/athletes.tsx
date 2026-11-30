@@ -19,6 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useServerFn } from "@tanstack/react-start";
 import { sendPinSetupEmails } from "@/lib/pin-invite.functions";
 import { publicOrigin } from "@/lib/share-url";
+import { ClearPeriodsButton } from "@/components/class-period-clear";
 import { PageHeader, EmptyState } from "@/components/page-header";
 import { PageSkeleton } from "@/components/loading";
 import { SPORTS, GRADES, GENDERS, GENDER_LABELS, downloadCSV, gradeToGradYear, gradYearToGrade } from "@/lib/domain";
@@ -425,6 +426,7 @@ function AthletesPage() {
             >
               <Send className="h-4 w-4" /> {pinInvite.isPending ? "Sending…" : `Send PIN emails (${eligibleForPinInvite.length})`}
             </Button>
+            <ClearPeriodsButton athletes={athletes} />
             <Button variant="outline" size="sm" onClick={exportCSV} disabled={!filtered.length}>
               <Download className="h-4 w-4" /> CSV
             </Button>
