@@ -31,14 +31,15 @@ export function decimalsFor(unit: string): number {
   return unit === "lb" ? 1 : 2;
 }
 
+/** Rounds half away from zero; the tiny nudge stops 26.375 from showing as 26.37. */
 function roundTo(n: number, places: number): number {
   const f = 10 ** places;
-  return Math.round(n * f) / f;
+  return (Math.sign(n) * Math.round(Math.abs(n) * f + 1e-9)) / f;
 }
 
 export function formatValue(v: number, unit: string): string {
   const places = decimalsFor(unit);
-  return places === 1 ? String(roundTo(v, 1)) : v.toFixed(places);
+  return places === 1 ? String(roundTo(v, 1)) : roundTo(v, places).toFixed(places);
 }
 
 export function formatDelta(change: number, unit: string): string {
@@ -109,6 +110,19 @@ export function buildMetricGrid(series: GridSeries[], lowerIsBetter: boolean, un
   });
 
   return { datesAsc, cells, group };
+}
+
+/**
+ * The team's average of a column of per-athlete numbers (each athlete's Average, or each
+ * athlete's Best). Athletes with no result are left out, and `n` says how many were used.
+ */
+export function teamAverage(values: (number | null | undefined)[]): {
+  avg: number | null;
+  n: number;
+} {
+  const real = values.filter((v): v is number => v != null && Number.isFinite(v));
+  if (!real.length) return { avg: null, n: 0 };
+  return { avg: real.reduce((s, v) => s + v, 0) / real.length, n: real.length };
 }
 
 /** How much the newest test improved on the one before (negative = got worse). */

@@ -4,6 +4,7 @@ import {
   formatDelta,
   formatValue,
   latestImprovement,
+  teamAverage,
   MIN_GROUP_OVERLAP,
   visibleDates,
 } from "./metric-grid";
@@ -208,10 +209,32 @@ describe("formatting", () => {
     expect(formatValue(227.54, "lb")).toBe("227.5");
     expect(formatValue(4.8, "s")).toBe("4.80");
   });
+  it("rounds a tie up, not down", () => {
+    expect(formatValue(26.375, "in")).toBe("26.38");
+    expect(formatValue(27.125, "in")).toBe("27.13");
+  });
   it("signs changes", () => {
     expect(formatDelta(1.5, "in")).toBe("+1.50");
     expect(formatDelta(-0.2, "s")).toBe("−0.20");
     expect(formatDelta(10, "lb")).toBe("+10");
     expect(formatDelta(0, "lb")).toBe("0");
+  });
+});
+
+describe("teamAverage", () => {
+  it("averages everyone's own number and says how many were used", () => {
+    expect(teamAverage([1.0, 1.2, 1.4])).toEqual({ avg: 1.2, n: 3 });
+  });
+  it("leaves out athletes with no result", () => {
+    expect(teamAverage([10, null, 20, undefined])).toEqual({ avg: 15, n: 2 });
+  });
+  it("is empty when nobody has a result", () => {
+    expect(teamAverage([null, null])).toEqual({ avg: null, n: 0 });
+    expect(teamAverage([])).toEqual({ avg: null, n: 0 });
+  });
+  it("is the average of the athletes' averages and of their bests, which differ", () => {
+    // Athlete A: tests 28 and 30 (avg 29, best 30). Athlete B: tests 20 and 24 (avg 22, best 24).
+    expect(teamAverage([29, 22]).avg).toBe(25.5);
+    expect(teamAverage([30, 24]).avg).toBe(27);
   });
 });

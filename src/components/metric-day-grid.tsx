@@ -44,6 +44,7 @@ import {
   formatValue,
   GRID_RANGES,
   latestImprovement,
+  teamAverage,
   visibleDates,
   type GridCell,
   type GroupDay,
@@ -109,6 +110,31 @@ function GroupDayCell({
       <div className="text-[10px] font-normal text-muted-foreground">
         {g.tested} of {total} tested
       </div>
+    </div>
+  );
+}
+
+function GroupStatCell({
+  stat,
+  unit,
+  gold,
+}: {
+  stat: { avg: number | null; n: number };
+  unit: string;
+  gold?: boolean;
+}) {
+  if (stat.avg == null) return <span className="text-muted-foreground/50">—</span>;
+  return (
+    <div className="leading-tight">
+      <div
+        className={cn(
+          "text-base font-extrabold tabular-nums",
+          gold && "text-[color:var(--status-pr)]",
+        )}
+      >
+        {formatValue(stat.avg, unit)}
+      </div>
+      <div className="text-[10px] font-normal text-muted-foreground">team avg of {stat.n}</div>
     </div>
   );
 }
@@ -267,6 +293,10 @@ export function MetricDayGrid({
   }, [pool, seriesByAthlete, grid, sort, lowerIsBetter]);
 
   const testedCount = rows.filter((r) => r.series.length > 0).length;
+  // The group row's Average and Best columns: the team's average of every athlete's own
+  // Average, and of every athlete's own Best (athletes with no results are left out).
+  const groupAverage = useMemo(() => teamAverage(rows.map((r) => r.avg)), [rows]);
+  const groupBest = useMemo(() => teamAverage(rows.map((r) => r.best)), [rows]);
 
   // PR count + average improvement for the chosen metric, filters and PR window.
   const prStats = useMemo(() => {
@@ -553,8 +583,12 @@ export function MetricDayGrid({
                         {rows.length} athlete{rows.length === 1 ? "" : "s"} shown
                       </div>
                     </td>
-                    <td className="px-2 py-2 text-center text-muted-foreground/50">—</td>
-                    <td className="px-2 py-2 text-center text-muted-foreground/50">—</td>
+                    <td className="px-2 py-2 text-center">
+                      <GroupStatCell stat={groupAverage} unit={unit} />
+                    </td>
+                    <td className="px-2 py-2 text-center">
+                      <GroupStatCell stat={groupBest} unit={unit} gold />
+                    </td>
                     {dates.map((d) => (
                       <td key={d} className="px-2 py-2 text-center">
                         <GroupDayCell
