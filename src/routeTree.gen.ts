@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountabilityRouteImport } from './routes/accountability'
 import { Route as AthleteRouteImport } from './routes/athlete'
 import { Route as AthleteLoginRouteImport } from './routes/athlete-login'
 import { Route as AthletePinSetupRouteImport } from './routes/athlete-pin-setup'
@@ -74,6 +75,11 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountabilityRoute = AccountabilityRouteImport.update({
+  id: '/accountability',
+  path: '/accountability',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AthleteRoute = AthleteRouteImport.update({
@@ -380,6 +386,7 @@ const LovableEmailQueueProcessRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accountability': typeof AccountabilityRoute
   '/athlete': typeof AthleteRouteWithChildren
   '/athlete-login': typeof AthleteLoginRoute
   '/athlete-pin-setup': typeof AthletePinSetupRoute
@@ -443,6 +450,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accountability': typeof AccountabilityRoute
   '/athlete': typeof AthleteRouteWithChildren
   '/athlete-login': typeof AthleteLoginRoute
   '/athlete-pin-setup': typeof AthletePinSetupRoute
@@ -506,6 +514,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accountability': typeof AccountabilityRoute
   '/athlete': typeof AthleteRouteWithChildren
   '/athlete-login': typeof AthleteLoginRoute
   '/athlete-pin-setup': typeof AthletePinSetupRoute
@@ -571,6 +580,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/accountability'
     | '/athlete'
     | '/athlete-login'
     | '/athlete-pin-setup'
@@ -634,6 +644,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/accountability'
     | '/athlete'
     | '/athlete-login'
     | '/athlete-pin-setup'
@@ -696,6 +707,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/accountability'
     | '/athlete'
     | '/athlete-login'
     | '/athlete-pin-setup'
@@ -760,6 +772,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountabilityRoute: typeof AccountabilityRoute
   AthleteRoute: typeof AthleteRouteWithChildren
   AthleteLoginRoute: typeof AthleteLoginRoute
   AthletePinSetupRoute: typeof AthletePinSetupRoute
@@ -819,6 +832,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accountability': {
+      id: '/accountability'
+      path: '/accountability'
+      fullPath: '/accountability'
+      preLoaderRoute: typeof AccountabilityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/athlete': {
@@ -1305,6 +1325,7 @@ const WorkoutsRouteWithChildren = WorkoutsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountabilityRoute: AccountabilityRoute,
   AthleteRoute: AthleteRouteWithChildren,
   AthleteLoginRoute: AthleteLoginRoute,
   AthletePinSetupRoute: AthletePinSetupRoute,

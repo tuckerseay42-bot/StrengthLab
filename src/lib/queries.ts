@@ -930,3 +930,112 @@ export const spiderMetricsQO = queryOptions({
     return (data ?? []) as unknown as SpiderMetric[];
   },
 });
+
+// ---- Accountability Board (competition teams inside a class period) ----
+export type AcctSeason = {
+  id: string;
+  organization_id: string;
+  name: string;
+  start_date: string;
+  ended_at: string | null;
+  tracked_tests: string[];
+  created_by: string | null;
+  created_at: string;
+};
+export type AcctTeam = {
+  id: string;
+  organization_id: string;
+  season_id: string;
+  class_period: string;
+  name: string;
+  color: string | null;
+};
+export type AcctTeamAthlete = {
+  id: string;
+  organization_id: string;
+  season_id: string;
+  team_id: string;
+  athlete_id: string;
+};
+export type AcctRack = {
+  id: string;
+  organization_id: string;
+  team_id: string;
+  week_start: string;
+  rack_number: number;
+};
+export type AcctRackAthlete = {
+  id: string;
+  organization_id: string;
+  rack_id: string;
+  athlete_id: string;
+  week_start: string;
+};
+export type AcctAdjustment = {
+  id: string;
+  organization_id: string;
+  season_id: string;
+  team_id: string;
+  points: number;
+  note: string | null;
+  created_by: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  voided_at: string | null;
+  voided_by: string | null;
+};
+
+// These tables come from a migration the generated types do not know yet, so the table
+// names are cast. Every list is paged (never a bare select) so nothing silently drops.
+export const acctSeasonsQO = queryOptions({
+  queryKey: ["acct", "seasons"],
+  queryFn: async (): Promise<AcctSeason[]> =>
+    fetchAll<AcctSeason>(() =>
+      scoped(supabase.from("acct_seasons" as never).select("*"))
+        .order("created_at", { ascending: false })
+        .order("id"),
+    ),
+});
+export const acctTeamsQO = queryOptions({
+  queryKey: ["acct", "teams"],
+  queryFn: async (): Promise<AcctTeam[]> =>
+    fetchAll<AcctTeam>(() =>
+      scoped(supabase.from("acct_teams" as never).select("*"))
+        .order("name")
+        .order("id"),
+    ),
+});
+export const acctTeamAthletesQO = queryOptions({
+  queryKey: ["acct", "team_athletes"],
+  queryFn: async (): Promise<AcctTeamAthlete[]> =>
+    fetchAll<AcctTeamAthlete>(() =>
+      scoped(supabase.from("acct_team_athletes" as never).select("*")).order("id"),
+    ),
+});
+export const acctRacksQO = queryOptions({
+  queryKey: ["acct", "racks"],
+  queryFn: async (): Promise<AcctRack[]> =>
+    fetchAll<AcctRack>(() =>
+      scoped(supabase.from("acct_racks" as never).select("*"))
+        .order("week_start", { ascending: false })
+        .order("id"),
+    ),
+});
+export const acctRackAthletesQO = queryOptions({
+  queryKey: ["acct", "rack_athletes"],
+  queryFn: async (): Promise<AcctRackAthlete[]> =>
+    fetchAll<AcctRackAthlete>(() =>
+      scoped(supabase.from("acct_rack_athletes" as never).select("*"))
+        .order("week_start", { ascending: false })
+        .order("id"),
+    ),
+});
+export const acctAdjustmentsQO = queryOptions({
+  queryKey: ["acct", "adjustments"],
+  queryFn: async (): Promise<AcctAdjustment[]> =>
+    fetchAll<AcctAdjustment>(() =>
+      scoped(supabase.from("acct_point_adjustments" as never).select("*"))
+        .order("created_at", { ascending: false })
+        .order("id"),
+    ),
+});

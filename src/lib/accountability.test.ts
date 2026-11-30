@@ -1,0 +1,164 @@
+import { describe, expect, it } from "vitest";
+import {
+  adjustmentsByTeam,
+  attendancePoints,
+  attendancePointsByAthlete,
+  classPeriods,
+  formatAvg,
+  formatPoints,
+  rankTeams,
+  teamScore,
+  viewRange,
+} from "./accountability";
+
+const att = (athlete_id: string, session_date: string, present: boolean, status?: string) => ({
+  athlete_id,
+  session_date,
+  present,
+  status,
+});
+
+describe("attendancePoints", () => {
+  it("is +1 present, 0 late, 0 excused, -1 for an unexcused absence", () => {
+    expect(attendancePoints(att("a", "2026-11-02", true, "present"))).toBe(1);
+    expect(attendancePoints(att("a", "2026-11-02", true, "late"))).toBe(0);
+    expect(attendancePoints(att("a", "2026-11-02", false, "late"))).toBe(0);
+    expect(attendancePoints(att("a", "2026-11-02", false, "excused"))).toBe(0);
+    expect(attendancePoints(att("a", "2026-11-02", false, "absent"))).toBe(-1);
+  });
+  it("treats an old row with present=false and the default status 'present' as an absence", () => {
+    expect(attendancePoints(att("a", "2026-11-02", false, "present"))).toBe(-1);
+    expect(attendancePoints(att("a", "2026-11-02", false))).toBe(-1);
+  });
+  it("counts an injured mark like an excused one", () => {
+    expect(attendancePoints(att("a", "2026-11-02", false, "injured"))).toBe(0);
+  });
+});
+
+describe("viewRange", () => {
+  it("season runs from the season start to today", () => {
+    expect(viewRange("season", "2026-09-01", "2026-11-25")).toEqual({
+      from: "2026-09-01",
+      to: "2026-11-25",
+    });
+  });
+  it("week starts on the Monday, today is one day", () => {
+    expect(viewRange("week", "2026-09-01", "2026-11-25")).toEqual({
+      from: "2026-11-23",
+      to: "2026-11-25",
+    });
+    expect(viewRange("today", "2026-09-01", "2026-11-25")).toEqual({
+      from: "2026-11-25",
+      to: "2026-11-25",
+    });
+  });
+  it("never starts before the season does", () => {
+    expect(viewRange("week", "2026-11-25", "2026-11-26").from).toBe("2026-11-25");
+  });
+});
+
+describe("attendancePointsByAthlete", () => {
+  const rows = [
+    att("a", "2026-11-02", true, "present"),
+    att("a", "2026-11-03", false, "absent"),
+    att("a", "2026-11-04", true, "late"),
+    att("b", "2026-11-02", true, "present"),
+    att("x", "2026-11-02", true, "present"),
+    att("a", "2026-10-01", false, "absent"),
+  ];
+  it("adds up each kid inside the range, only for the kids asked about", () => {
+    const m = attendancePointsByAthlete(rows, ["a", "b", "c"], {
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    expect(m.get("a")).toBe(0); // +1 -1 +0
+    expect(m.get("b")).toBe(1);
+    expect(m.get("c")).toBe(0);
+    expect(m.has("x")).toBe(false);
+  });
+});
+
+describe("adjustmentsByTeam", () => {
+  it("sums by team inside the range and skips voided ones", () => {
+    const m = adjustmentsByTeam(
+      [
+        { team_id: "t1", points: -2, created_at: "2026-11-25T19:00:00Z", voided_at: null },
+        {
+          team_id: "t1",
+          points: 5,
+          created_at: "2026-11-25T19:05:00Z",
+          voided_at: "2026-11-25T19:06:00Z",
+        },
+        { team_id: "t2", points: 1, created_at: "2026-11-20T19:00:00Z", voided_at: null },
+      ],
+      { from: "2026-11-23", to: "2026-11-30" },
+    );
+    expect(m.get("t1")).toBe(-2);
+    expect(m.has("t2")).toBe(false);
+  });
+  it("files a late-evening Eastern entry under the Eastern day", () => {
+    // 11pm Eastern on Nov 24 is Nov 25 in UTC.
+    const m = adjustmentsByTeam(
+      [{ team_id: "t1", points: 3, created_at: "2026-11-25T04:30:00Z", voided_at: null }],
+      { from: "2026-11-24", to: "2026-11-24" },
+    );
+    expect(m.get("t1")).toBe(3);
+  });
+});
+
+describe("teamScore", () => {
+  it("is (kids' points + coach plus/minus) / kids on the team", () => {
+    const s = teamScore([16, 14, 12, 15, 13, 9], -2, 6);
+    expect(s).toMatchObject({ kidPoints: 79, coachPoints: -2, total: 77, kidCount: 6 });
+    expect(s.avg).toBeCloseTo(12.83, 2);
+  });
+  it("has no average for a team with no kids", () => {
+    expect(teamScore([], 5, 0).avg).toBeNull();
+  });
+  it("does not let a bigger team win on total points alone", () => {
+    const big = teamScore([5, 5, 5, 5, 5, 5], 0, 6); // 30 total, 5.0 avg
+    const small = teamScore([8, 8, 8, 8], 0, 4); //   32 total, 8.0 avg
+    expect(small.avg!).toBeGreaterThan(big.avg!);
+  });
+});
+
+describe("rankTeams", () => {
+  it("ranks by average and lets ties share a rank", () => {
+    const r = rankTeams([
+      { name: "Blue", avg: 8.6 },
+      { name: "Red", avg: 12.8 },
+      { name: "Gold", avg: 8.6 },
+      { name: "Green", avg: 2.2 },
+    ]);
+    expect(r.map((t) => `${t.name}:${t.rank}`)).toEqual(["Red:1", "Blue:2", "Gold:2", "Green:4"]);
+  });
+  it("puts teams with no kids last with no rank", () => {
+    const r = rankTeams([
+      { name: "Empty", avg: null },
+      { name: "Red", avg: 1 },
+    ]);
+    expect(r.map((t) => t.rank)).toEqual([1, null]);
+  });
+});
+
+describe("formatting", () => {
+  it("shows signed points and one-decimal averages", () => {
+    expect(formatPoints(5)).toBe("+5");
+    expect(formatPoints(-2)).toBe("−2");
+    expect(formatPoints(0)).toBe("0");
+    expect(formatAvg(12.83)).toBe("12.8");
+    expect(formatAvg(null)).toBe("—");
+    expect(formatAvg(-0.25)).toBe("-0.3");
+    expect(formatAvg(0)).toBe("0.0");
+  });
+  it("lists class periods in natural order", () => {
+    expect(
+      classPeriods([
+        { class_period: "10th" },
+        { class_period: "2nd" },
+        { class_period: "1st" },
+        { class_period: null },
+      ]),
+    ).toEqual(["1st", "2nd", "10th"]);
+  });
+});
