@@ -54,6 +54,8 @@ import { getScopedOrgId } from "@/lib/scoped-insert";
 import { toUserMessage } from "@/lib/db-errors";
 import { cn } from "@/lib/utils";
 import { notifyParent } from "@/lib/notify-parent";
+
+type AttendanceStatus = "present" | "late" | "excused" | "absent";
 import { fullscreenApiSupported } from "@/lib/fullscreen";
 
 function lastNameOf(a: Athlete): string {
@@ -226,17 +228,31 @@ function AttendancePage() {
   };
 
   const set = useMutation({
-    mutationFn: async ({ athlete_id, present }: { athlete_id: string; present: boolean }) => {
+    mutationFn: async ({
+      athlete_id,
+      present,
+      status,
+    }: {
+      athlete_id: string;
+      present: boolean;
+      status?: AttendanceStatus;
+    }) => {
       const organization_id = await getScopedOrgId();
-      const { error } = await supabase
-        .from("attendance")
-        .upsert(
-          { athlete_id, session_date: sessionDate, present, organization_id },
-          { onConflict: "athlete_id,session_date" },
-        );
+      const { error } = await supabase.from("attendance").upsert(
+        {
+          athlete_id,
+          session_date: sessionDate,
+          present,
+          // Keep status in step with present. Older screens wrote only `present`, which left
+          // a stale default status of "present" on absent rows.
+          status: status ?? (present ? "present" : "absent"),
+          organization_id,
+        },
+        { onConflict: "athlete_id,session_date" },
+      );
       if (error) throw error;
     },
-    onMutate: async ({ athlete_id, present }) => {
+    onMutate: async ({ athlete_id, present, status }) => {
       await qc.cancelQueries({ queryKey: ["attendance"] });
       const prev = qc.getQueryData(attendanceQO.queryKey);
       qc.setQueryData(attendanceQO.queryKey, (old: typeof attendance | undefined) => {
@@ -250,6 +266,7 @@ function AttendancePage() {
             athlete_id,
             session_date: sessionDate,
             present,
+            status: status ?? (present ? "present" : "absent"),
             notes: null,
           },
           ...rest,
@@ -358,6 +375,17 @@ function AttendancePage() {
       return;
     }
     weigh.mutate({ athlete: weighTarget, value, confirmed });
+  };
+
+  // Late = here but late (counts as present). Excused = out with a reason, not a missed day:
+  // no "absent" notice goes to a parent. Tapping the same one again clears it.
+  const markStatus = (a: Athlete, status: "late" | "excused") => {
+    const current = todayMap.get(a.id)?.status;
+    if (current === status) {
+      set.mutate({ athlete_id: a.id, present: status === "late" });
+    } else {
+      set.mutate({ athlete_id: a.id, present: status === "late", status });
+    }
   };
 
   const markAll = (present: boolean) => {
@@ -678,68 +706,96 @@ function AttendancePage() {
                     const bw = todayBwMap.get(a.id);
                     const justIn = justInAthleteIds.includes(a.id);
                     return (
-                      <div key={a.id} className="relative">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            set.mutate({ athlete_id: a.id, present: !present });
-                            if (present) {
-                              void notifyParent(a.id, "missed_session", {
-                                date: sessionDate,
-                                reason: "Marked absent for today's session.",
-                              });
-                            }
-                          }}
-                          className={cn(
-                            "flex h-full w-full flex-col items-center gap-1 rounded-xl border py-3 pl-3 pr-11 text-center transition-all duration-500 active:scale-95",
-                            present
-                              ? "border-[color:var(--color-success)]/50 bg-[color:var(--color-success)]/15"
-                              : "border-border/50 bg-muted/20 hover:border-primary/40 hover:bg-primary/5",
-                            justIn && "scale-[1.04] ring-2 ring-[color:var(--color-success)]",
-                          )}
-                        >
-                          {present ? (
-                            <Check className="h-5 w-5 text-[color:var(--color-success)]" />
-                          ) : (
-                            <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/25" />
-                          )}
-                          <div className="w-full truncate text-sm font-semibold">{a.name}</div>
-                          {bw != null && (
-                            <div className="text-[11px] tabular-nums text-muted-foreground">
-                              {bw} lb
-                            </div>
-                          )}
-                          {checkedInAt && (
-                            <div className="text-[11px] tabular-nums text-muted-foreground">
-                              {checkedInAt}
-                            </div>
-                          )}
-                          {present && row?.kiosk_reopened && canReopen && (
-                            <div className="text-[11px] font-medium text-primary">
-                              Back on check-in list
-                            </div>
-                          )}
-                        </button>
-                        {present && !row?.kiosk_reopened && canReopen && (
+                      <div key={a.id} className="flex flex-col gap-1">
+                        <div className="relative flex-1">
                           <button
                             type="button"
-                            onClick={() => reopen.mutate(a)}
-                            aria-label={`Bring ${a.name} back on the check-in list`}
-                            title="Bring name back on the check-in list"
-                            className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-border/60 bg-background/80 text-muted-foreground hover:text-foreground"
+                            onClick={() => {
+                              set.mutate({ athlete_id: a.id, present: !present });
+                              if (present) {
+                                void notifyParent(a.id, "missed_session", {
+                                  date: sessionDate,
+                                  reason: "Marked absent for today's session.",
+                                });
+                              }
+                            }}
+                            className={cn(
+                              "flex h-full w-full flex-col items-center gap-1 rounded-xl border py-3 pl-3 pr-11 text-center transition-all duration-500 active:scale-95",
+                              present
+                                ? "border-[color:var(--color-success)]/50 bg-[color:var(--color-success)]/15"
+                                : "border-border/50 bg-muted/20 hover:border-primary/40 hover:bg-primary/5",
+                              justIn && "scale-[1.04] ring-2 ring-[color:var(--color-success)]",
+                            )}
                           >
-                            <Undo2 className="h-3.5 w-3.5" />
+                            {present ? (
+                              <Check className="h-5 w-5 text-[color:var(--color-success)]" />
+                            ) : (
+                              <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/25" />
+                            )}
+                            <div className="w-full truncate text-sm font-semibold">{a.name}</div>
+                            {bw != null && (
+                              <div className="text-[11px] tabular-nums text-muted-foreground">
+                                {bw} lb
+                              </div>
+                            )}
+                            {checkedInAt && (
+                              <div className="text-[11px] tabular-nums text-muted-foreground">
+                                {checkedInAt}
+                              </div>
+                            )}
+                            {present && row?.kiosk_reopened && canReopen && (
+                              <div className="text-[11px] font-medium text-primary">
+                                Back on check-in list
+                              </div>
+                            )}
+                            {row?.status === "late" && (
+                              <div className="text-[11px] font-semibold text-amber-500">Late</div>
+                            )}
+                            {row?.status === "excused" && (
+                              <div className="text-[11px] font-semibold text-sky-500">Excused</div>
+                            )}
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setWeighTarget(a)}
-                          aria-label={`Weigh in ${a.name}`}
-                          title="Log a weigh-in"
-                          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/60 bg-background/80 text-muted-foreground hover:text-foreground"
-                        >
-                          <Scale className="h-4 w-4" />
-                        </button>
+                          {present && !row?.kiosk_reopened && canReopen && (
+                            <button
+                              type="button"
+                              onClick={() => reopen.mutate(a)}
+                              aria-label={`Bring ${a.name} back on the check-in list`}
+                              title="Bring name back on the check-in list"
+                              className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-border/60 bg-background/80 text-muted-foreground hover:text-foreground"
+                            >
+                              <Undo2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setWeighTarget(a)}
+                            aria-label={`Weigh in ${a.name}`}
+                            title="Log a weigh-in"
+                            className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border/60 bg-background/80 text-muted-foreground hover:text-foreground"
+                          >
+                            <Scale className="h-4 w-4" />
+                          </button>
+                        </div>
+                        <div className="flex gap-1">
+                          {(["late", "excused"] as const).map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={() => markStatus(a, st)}
+                              aria-label={`Mark ${a.name} ${st}`}
+                              className={cn(
+                                "h-7 flex-1 rounded-md border text-[11px] font-medium capitalize",
+                                row?.status === st
+                                  ? st === "late"
+                                    ? "border-amber-500 bg-amber-500/15 text-amber-500"
+                                    : "border-sky-500 bg-sky-500/15 text-sky-500"
+                                  : "border-border/50 text-muted-foreground hover:bg-muted/40",
+                              )}
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     );
                   })}
@@ -787,6 +843,24 @@ function AttendancePage() {
                       >
                         <Scale className="h-4 w-4" />
                       </Button>
+                      {(["late", "excused"] as const).map((st) => (
+                        <Button
+                          key={st}
+                          size="sm"
+                          variant="outline"
+                          className={cn(
+                            "capitalize",
+                            todayMap.get(a.id)?.status === st &&
+                              (st === "late"
+                                ? "border-amber-500 bg-amber-500/15 text-amber-500"
+                                : "border-sky-500 bg-sky-500/15 text-sky-500"),
+                          )}
+                          onClick={() => markStatus(a, st)}
+                          aria-label={`Mark ${a.name} ${st}`}
+                        >
+                          {st}
+                        </Button>
+                      ))}
                       <Button
                         size="icon"
                         variant={present === true ? "default" : "outline"}

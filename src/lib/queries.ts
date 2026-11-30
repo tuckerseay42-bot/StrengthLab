@@ -93,6 +93,8 @@ export type AttendanceRow = {
   athlete_id: string;
   session_date: string;
   present: boolean;
+  /** present | late | excused | absent. Older rows may say "present" even when present is false. */
+  status?: string | null;
   notes: string | null;
   kiosk_reopened?: boolean;
   updated_at?: string | null;
