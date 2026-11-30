@@ -66,13 +66,15 @@ function useRefreshAcct() {
 }
 
 // ---- Plus / minus with a note ---------------------------------------------------
+export type AdjustTarget = { team: AcctTeam; athlete?: Athlete };
+
 export function AdjustDialog({
-  team,
+  target,
   season,
   open,
   onOpenChange,
 }: {
-  team: AcctTeam | null;
+  target: AdjustTarget | null;
   season: AcctSeason;
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -83,10 +85,10 @@ export function AdjustDialog({
   const save = useMutation({
     mutationFn: async () => {
       const n = Math.trunc(Number(amount));
-      if (!team) throw new Error("Pick a team first.");
+      if (!target) throw new Error("Pick a team or a kid first.");
       if (!Number.isFinite(n) || n === 0)
         throw new Error("Type a number that is not zero, like -5 or 3.");
-      await addAdjustment(season.id, team.id, n, note.trim() || null);
+      await addAdjustment(season.id, target.team.id, n, note.trim() || null, target.athlete?.id);
     },
     onSuccess: () => {
       refresh();
@@ -100,9 +102,15 @@ export function AdjustDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Give or take points: {team?.name}</DialogTitle>
+          <DialogTitle>
+            Give or take points:{" "}
+            {target?.athlete ? athleteDisplayName(target.athlete) : target?.team.name}
+          </DialogTitle>
           <DialogDescription>
             Use a minus to take points away, like -5. The note is saved with it.
+            {target?.athlete
+              ? ` These count toward ${target.team.name}'s average.`
+              : " These go to the whole team."}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
@@ -157,6 +165,7 @@ export async function addAdjustment(
   teamId: string,
   points: number,
   note: string | null,
+  athleteId?: string,
 ) {
   const { organization_id, user_id } = await getScopedIds();
   const { data } = await supabase.auth.getUser();
@@ -170,6 +179,9 @@ export async function addAdjustment(
     note,
     created_by: user_id,
     created_by_name: who,
+    // Only sent for a kid, so a whole-team plus/minus keeps working before the database
+    // update that adds this column is applied.
+    ...(athleteId ? { athlete_id: athleteId } : {}),
   });
   if (error) throw error;
 }

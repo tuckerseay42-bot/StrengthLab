@@ -978,6 +978,8 @@ export type AcctAdjustment = {
   organization_id: string;
   season_id: string;
   team_id: string;
+  /** Set when the points were given to one kid; empty for a whole-team plus/minus. */
+  athlete_id?: string | null;
   points: number;
   note: string | null;
   created_by: string | null;

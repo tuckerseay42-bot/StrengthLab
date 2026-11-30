@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adjustmentsByAthlete,
   adjustmentsByTeam,
   attendancePoints,
   attendancePointsByAthlete,
@@ -103,6 +104,62 @@ describe("adjustmentsByTeam", () => {
       { from: "2026-11-24", to: "2026-11-24" },
     );
     expect(m.get("t1")).toBe(3);
+  });
+});
+
+describe("points given to one kid", () => {
+  const rows = [
+    {
+      team_id: "t1",
+      athlete_id: null,
+      points: -2,
+      created_at: "2026-11-25T19:00:00Z",
+      voided_at: null,
+    },
+    {
+      team_id: "t1",
+      athlete_id: "k1",
+      points: 3,
+      created_at: "2026-11-25T19:01:00Z",
+      voided_at: null,
+    },
+    {
+      team_id: "t1",
+      athlete_id: "k1",
+      points: 2,
+      created_at: "2026-11-25T19:02:00Z",
+      voided_at: null,
+    },
+    {
+      team_id: "t1",
+      athlete_id: "k2",
+      points: -1,
+      created_at: "2026-11-25T19:03:00Z",
+      voided_at: null,
+    },
+    {
+      team_id: "t1",
+      athlete_id: "k1",
+      points: 9,
+      created_at: "2026-11-25T19:04:00Z",
+      voided_at: "2026-11-25T19:05:00Z",
+    },
+  ];
+  const range = { from: "2026-11-23", to: "2026-11-30" };
+  it("adds up per kid and skips undone ones", () => {
+    const m = adjustmentsByAthlete(rows, range);
+    expect(m.get("k1")).toBe(5);
+    expect(m.get("k2")).toBe(-1);
+  });
+  it("keeps whole-team points out of the kid totals and kid points out of the team total", () => {
+    expect(adjustmentsByTeam(rows, range).get("t1")).toBe(-2);
+  });
+  it("counts once in the team's average", () => {
+    const awards = adjustmentsByAthlete(rows, range);
+    const kidPoints = [4 + (awards.get("k1") ?? 0), 4 + (awards.get("k2") ?? 0)]; // 9 and 3
+    const s = teamScore(kidPoints, adjustmentsByTeam(rows, range).get("t1") ?? 0, 2);
+    expect(s.total).toBe(10); // 9 + 3 - 2
+    expect(s.avg).toBe(5);
   });
 });
 

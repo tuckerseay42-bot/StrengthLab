@@ -24,6 +24,7 @@ import { getScopedIds } from "@/lib/scoped-insert";
 import { toUserMessage } from "@/lib/db-errors";
 import { easternToday } from "@/lib/weigh-ins";
 import {
+  adjustmentsByAthlete,
   adjustmentsByTeam,
   attendancePointsByAthlete,
   classPeriods,
@@ -38,6 +39,7 @@ import {
 import { PageHeader, EmptyState } from "@/components/page-header";
 import {
   AdjustDialog,
+  type AdjustTarget,
   RacksDialog,
   TEAM_COLORS,
   TeamsDialog,
@@ -120,7 +122,7 @@ function AccountabilityPage() {
 
   const [teamsOpen, setTeamsOpen] = useState(false);
   const [racksOpen, setRacksOpen] = useState(false);
-  const [adjustTeam, setAdjustTeam] = useState<AcctTeam | null>(null);
+  const [adjustTarget, setAdjustTarget] = useState<AdjustTarget | null>(null);
   const [endOpen, setEndOpen] = useState(false);
 
   const today = easternToday();
@@ -182,18 +184,22 @@ function AccountabilityPage() {
       seasonLinks.map((l) => l.athlete_id),
       range,
     );
-    const coach = adjustmentsByTeam(
-      adjustments.filter((a) => a.season_id === season.id),
-      range,
-    );
+    const seasonAdjustments = adjustments.filter((a) => a.season_id === season.id);
+    const coach = adjustmentsByTeam(seasonAdjustments, range);
+    const awards = adjustmentsByAthlete(seasonAdjustments, range);
     const built = periodTeams.map((team) => {
       const kids = seasonLinks
         .filter((l) => l.team_id === team.id)
         .map((l) => athleteById.get(l.athlete_id))
         .filter((a): a is Athlete => !!a);
-      const kidPoints = kids.map((k) => attendancePts.get(k.id) ?? 0);
+      // A kid's points are attendance plus whatever the coach gave or took for them.
+      const kidPts = new Map(
+        kids.map((k) => [k.id, (attendancePts.get(k.id) ?? 0) + (awards.get(k.id) ?? 0)]),
+      );
+      const kidPoints = kids.map((k) => kidPts.get(k.id) ?? 0);
       const score = teamScore(kidPoints, coach.get(team.id) ?? 0, kids.length);
-      const attendanceTotal = kidPoints.reduce((s, n) => s + n, 0);
+      const attendanceTotal = kids.reduce((s, k) => s + (attendancePts.get(k.id) ?? 0), 0);
+      const awardsTotal = kids.reduce((s, k) => s + (awards.get(k.id) ?? 0), 0);
       const teamRacks = racks
         .filter((r) => r.team_id === team.id && r.week_start === weekStart)
         .sort((a, b) => a.rack_number - b.rack_number);
@@ -216,11 +222,13 @@ function AccountabilityPage() {
         avg: score.avg,
         score,
         attendanceTotal,
+        awardsTotal,
         kids,
         groups,
         noRack,
-        attendancePts,
+        kidPts,
         history,
+        kidNames: new Map(kids.map((k) => [k.id, athleteDisplayName(k)])),
       };
     });
     return rankTeams(built);
@@ -348,7 +356,8 @@ function AccountabilityPage() {
                   card={c}
                   view={view}
                   onQuick={(points) => quick.mutate({ team: c.team, points })}
-                  onOther={() => setAdjustTeam(c.team)}
+                  onOther={() => setAdjustTarget({ team: c.team })}
+                  onKid={(kid) => setAdjustTarget({ team: c.team, athlete: kid })}
                   onUndo={(a) => undo.mutate(a)}
                   busy={quick.isPending || undo.isPending}
                 />
@@ -356,9 +365,10 @@ function AccountabilityPage() {
             </div>
           )}
           <p className="mt-4 text-[11px] text-muted-foreground">
-            Team score = (kids’ points + the team’s plus/minus) ÷ kids on the team, so a bigger team
-            has no edge. Attendance: present +1, late 0, excused 0, unexcused absence −1. Lifts and
-            beating your last result are added next.
+            Tap a kid’s name to give or take points for just them. Team score = (kids’ points + the
+            team’s plus/minus) ÷ kids on the team, so a bigger team has no edge. Attendance: present
+            +1, late 0, excused 0, unexcused absence −1. Lifts and beating your last result are
+            added next.
           </p>
 
           <TeamsDialog
@@ -383,10 +393,10 @@ function AccountabilityPage() {
             season={season}
           />
           <AdjustDialog
-            team={adjustTeam}
+            target={adjustTarget}
             season={season}
-            open={!!adjustTeam}
-            onOpenChange={(v) => !v && setAdjustTeam(null)}
+            open={!!adjustTarget}
+            onOpenChange={(v) => !v && setAdjustTarget(null)}
           />
           <AlertDialog open={endOpen} onOpenChange={setEndOpen}>
             <AlertDialogContent>
@@ -488,11 +498,15 @@ type BoardCard = {
   rank: number | null;
   score: ReturnType<typeof teamScore>;
   attendanceTotal: number;
+  /** Points the coach gave or took for kids on this team. */
+  awardsTotal: number;
   kids: Athlete[];
   groups: { id: string; label: string; kids: Athlete[] }[];
   noRack: Athlete[];
-  attendancePts: Map<string, number>;
+  /** Each kid's points: attendance plus the coach's awards. */
+  kidPts: Map<string, number>;
   history: AcctAdjustment[];
+  kidNames: Map<string, string>;
 };
 
 function TeamCard({
@@ -500,6 +514,7 @@ function TeamCard({
   view,
   onQuick,
   onOther,
+  onKid,
   onUndo,
   busy,
 }: {
@@ -507,21 +522,26 @@ function TeamCard({
   view: BoardView;
   onQuick: (points: number) => void;
   onOther: () => void;
+  onKid: (kid: Athlete) => void;
   onUndo: (a: AcctAdjustment) => void;
   busy: boolean;
 }) {
   const color = TEAM_COLORS[card.team.color ?? ""]?.hex ?? "#64748b";
   const leading = card.rank === 1 && card.avg != null;
   const kidChip = (k: Athlete) => {
-    const n = card.attendancePts.get(k.id) ?? 0;
+    const n = card.kidPts.get(k.id) ?? 0;
     return (
-      <span
+      <button
+        type="button"
         key={k.id}
-        className="m-0.5 inline-flex items-center gap-1.5 rounded-md border bg-background px-2 py-0.5 text-sm"
+        onClick={() => onKid(k)}
+        aria-label={`Give or take points for ${athleteDisplayName(k)}`}
+        title="Tap to give or take points"
+        className="m-0.5 inline-flex min-h-9 items-center gap-1.5 rounded-md border bg-background px-2.5 py-0.5 text-sm hover:border-primary/60 hover:bg-primary/5 active:scale-95"
       >
         {athleteDisplayName(k)}
         <b className={cn("tabular-nums", pointsClass(n))}>{formatPoints(n)}</b>
-      </span>
+      </button>
     );
   };
   return (
@@ -561,8 +581,14 @@ function TeamCard({
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground">
             Attendance <b className="text-foreground">{formatPoints(card.attendanceTotal)}</b>
           </span>
+          {card.awardsTotal !== 0 && (
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground">
+              Kid awards{" "}
+              <b className={pointsClass(card.awardsTotal)}>{formatPoints(card.awardsTotal)}</b>
+            </span>
+          )}
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-muted-foreground">
-            Coach{" "}
+            Team plus/minus{" "}
             <b className={pointsClass(card.score.coachPoints)}>
               {formatPoints(card.score.coachPoints)}
             </b>
@@ -635,6 +661,9 @@ function TeamCard({
                   {formatPoints(a.points)}
                 </b>
                 <span className="min-w-0 flex-1 truncate">
+                  {a.athlete_id && card.kidNames.get(a.athlete_id)
+                    ? `${card.kidNames.get(a.athlete_id)} · `
+                    : ""}
                   {a.note ? `${a.note} · ` : ""}
                   {a.created_by_name ?? "Coach"} ·{" "}
                   {new Date(a.created_at).toLocaleString(undefined, {

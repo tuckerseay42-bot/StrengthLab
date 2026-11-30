@@ -60,22 +60,43 @@ export function attendancePointsByAthlete(
 
 export type Adjustment = {
   team_id: string;
+  /** Empty for a plus/minus given to the whole team. */
+  athlete_id?: string | null;
   points: number;
   created_at: string;
   voided_at: string | null;
 };
 
-/** Coach plus/minus per team inside a date range (Eastern days). Voided ones are ignored. */
+/**
+ * Coach plus/minus given to a WHOLE team inside a date range (Eastern days). Points given
+ * to one kid are counted by adjustmentsByAthlete instead, so nothing is counted twice.
+ * Voided ones are ignored.
+ */
 export function adjustmentsByTeam(
   adjustments: Adjustment[],
   range: DateRange,
 ): Map<string, number> {
   const out = new Map<string, number>();
   for (const a of adjustments) {
-    if (a.voided_at) continue;
+    if (a.voided_at || a.athlete_id) continue;
     const day = easternToday(new Date(a.created_at));
     if (day < range.from || day > range.to) continue;
     out.set(a.team_id, (out.get(a.team_id) ?? 0) + a.points);
+  }
+  return out;
+}
+
+/** Points the coach gave or took for one kid inside a date range. They count in the kid's team. */
+export function adjustmentsByAthlete(
+  adjustments: Adjustment[],
+  range: DateRange,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const a of adjustments) {
+    if (a.voided_at || !a.athlete_id) continue;
+    const day = easternToday(new Date(a.created_at));
+    if (day < range.from || day > range.to) continue;
+    out.set(a.athlete_id, (out.get(a.athlete_id) ?? 0) + a.points);
   }
   return out;
 }
