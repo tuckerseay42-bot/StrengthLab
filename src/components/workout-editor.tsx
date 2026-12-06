@@ -362,7 +362,7 @@ export function WorkoutEditor({ workout, programContext }: {
       else if (s.load != null) load++;
     }
     if (percentOrRm >= Math.max(seconds, inches, load)) return { label: "Strength", tone: "text-primary" };
-    if (seconds > Math.max(inches, load, percentOrRm)) return { label: "Conditioning", tone: "text-[color:var(--status-info,theme(colors.sky.500))]" };
+    if (seconds > Math.max(inches, load, percentOrRm)) return { label: "Conditioning", tone: "text-primary" };
     if (inches > Math.max(seconds, load, percentOrRm)) return { label: "Plyometrics", tone: "text-[color:var(--status-near)]" };
     if (load > 0) return { label: "Accessory", tone: "text-muted-foreground" };
     return { label: "Unprogrammed", tone: "text-muted-foreground" };

@@ -77,7 +77,7 @@ function AthleteLoginPage() {
         {/* LEFT — Value prop */}
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted-foreground backdrop-blur">
-            <KeyRound className="h-3.5 w-3.5 text-[color:oklch(0.72_0.18_255)]" />
+            <KeyRound className="h-3.5 w-3.5 text-[color:oklch(0.64_0.21_24)]" />
             Athlete portal
           </div>
           <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
@@ -85,7 +85,7 @@ function AthleteLoginPage() {
             <br />
             <span
               className="bg-clip-text text-transparent"
-              style={{ backgroundImage: "linear-gradient(90deg, oklch(0.72 0.19 255), oklch(0.7 0.22 295))" }}
+              style={{ backgroundImage: "linear-gradient(90deg, oklch(0.66 0.22 25), oklch(0.74 0.17 30))" }}
             >
               on the record.
             </span>
@@ -104,21 +104,21 @@ function AthleteLoginPage() {
               </p>
             </NeonCard>
             <NeonCard>
-              <LineChart className="h-5 w-5 text-[color:oklch(0.72_0.18_255)]" />
+              <LineChart className="h-5 w-5 text-[color:oklch(0.64_0.21_24)]" />
               <div className="mt-3 font-display text-sm font-semibold">PRs & trends</div>
               <p className="mt-1 text-xs text-muted-foreground">
                 Every rep max, sprint, and jump — charted over time.
               </p>
             </NeonCard>
             <NeonCard>
-              <ClipboardList className="h-5 w-5 text-[color:oklch(0.7_0.22_295)]" />
+              <ClipboardList className="h-5 w-5 text-[color:oklch(0.64_0.21_24)]" />
               <div className="mt-3 font-display text-sm font-semibold">Today's workout</div>
               <p className="mt-1 text-xs text-muted-foreground">
                 See exactly what your coach programmed for today.
               </p>
             </NeonCard>
             <NeonCard>
-              <ShieldCheck className="h-5 w-5 text-[color:oklch(0.72_0.18_255)]" />
+              <ShieldCheck className="h-5 w-5 text-[color:oklch(0.64_0.21_24)]" />
               <div className="mt-3 font-display text-sm font-semibold">Private to you</div>
               <p className="mt-1 text-xs text-muted-foreground">
                 PIN-protected. Only you and your coaching staff see your data.
@@ -128,7 +128,7 @@ function AthleteLoginPage() {
 
           <div className="mt-8 text-xs text-muted-foreground">
             Coach?{" "}
-            <Link to="/auth" className="text-[color:oklch(0.75_0.18_255)] hover:underline">
+            <Link to="/auth" className="text-[color:oklch(0.7_0.19_24)] hover:underline">
               Sign in to the coach dashboard
             </Link>
             .
@@ -138,8 +138,8 @@ function AthleteLoginPage() {
         {/* RIGHT — Sign-in card */}
         <div className="lg:pl-6">
           <div
-            className="relative overflow-hidden rounded-2xl border border-white/15 bg-[oklch(0.14_0.02_260)]/90 p-6 shadow-2xl backdrop-blur"
-            style={{ boxShadow: "0 0 60px -10px oklch(0.55 0.22 260 / 0.45)" }}
+            className="relative overflow-hidden rounded-2xl border border-white/15 bg-[oklch(0.14_0.004_286)]/90 p-6 shadow-2xl backdrop-blur"
+            style={{ boxShadow: "0 0 60px -10px oklch(0.56 0.211 24 / 0.4)" }}
           >
             <div className="mb-4 flex items-center gap-2 border-b border-white/10 pb-3">
               <span className="grid h-9 w-9 place-items-center rounded-md bg-primary/15 text-primary">

@@ -299,7 +299,7 @@ function TodayView() {
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[color:var(--status-info,hsl(var(--primary)))] to-primary transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-primary/70 to-primary transition-all duration-500"
                 style={{ width: `${stats.completionPct}%` }}
               />
             </div>
@@ -383,7 +383,7 @@ function TodayView() {
                             {teamActive > 0 && (
                               <>
                                 <span>·</span>
-                                <span className="tabular-nums text-[color:var(--status-info,hsl(var(--primary)))]">
+                                <span className="tabular-nums text-primary">
                                   {teamActive} active
                                 </span>
                               </>
@@ -504,7 +504,7 @@ function TodayView() {
         <CardContent className="p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2 font-medium">
-              <Activity className="h-4 w-4 text-[color:var(--status-info,hsl(var(--primary)))]" />
+              <Activity className="h-4 w-4 text-primary" />
               Live activity
             </div>
             <span className="text-xs text-muted-foreground">Latest sets logged today</span>
@@ -577,7 +577,7 @@ function Kpi({
     tone === "success"
       ? "text-[color:var(--status-pr,hsl(var(--primary)))]"
       : tone === "info"
-        ? "text-[color:var(--status-info,hsl(var(--primary)))]"
+        ? "text-primary"
         : tone === "muted"
           ? "text-muted-foreground"
           : "text-foreground";

@@ -27,9 +27,9 @@ export function MarketingShell({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-0 -z-10"
         style={{
           backgroundImage: `
-            radial-gradient(1200px 600px at 15% -10%, oklch(0.62 0.19 255 / 0.22), transparent 60%),
-            radial-gradient(900px 500px at 90% 10%, oklch(0.65 0.22 300 / 0.18), transparent 60%),
-            linear-gradient(to bottom, oklch(0.16 0.02 260), oklch(0.11 0.02 260))
+            radial-gradient(1200px 600px at 15% -10%, oklch(0.56 0.211 24 / 0.22), transparent 60%),
+            radial-gradient(900px 500px at 90% 10%, oklch(0.56 0.211 24 / 0.10), transparent 60%),
+            linear-gradient(to bottom, oklch(0.15 0.004 286), oklch(0.1 0.003 286))
           `,
         }}
       />
@@ -38,7 +38,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed inset-0 -z-10 opacity-[0.07]"
         style={{
           backgroundImage:
-            "linear-gradient(oklch(0.9 0.02 255 / 0.6) 1px, transparent 1px), linear-gradient(90deg, oklch(0.9 0.02 255 / 0.6) 1px, transparent 1px)",
+            "linear-gradient(oklch(0.9 0 0 / 0.6) 1px, transparent 1px), linear-gradient(90deg, oklch(0.9 0 0 / 0.6) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
           maskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
         }}
@@ -55,9 +55,9 @@ export function MarketingShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <Link to="/" className="flex items-center gap-2.5">
             <span
-              className="grid h-9 w-9 place-items-center rounded-md font-display text-sm font-bold text-white shadow-[0_0_24px_-4px_oklch(0.62_0.19_255/0.8)]"
+              className="grid h-9 w-9 place-items-center rounded-md font-display text-sm font-bold text-white shadow-[0_0_24px_-4px_oklch(0.56_0.211_24/0.7)]"
               style={{
-                background: "linear-gradient(135deg, oklch(0.62 0.19 255), oklch(0.55 0.24 295))",
+                background: "linear-gradient(135deg, oklch(0.6 0.22 25), oklch(0.5 0.2 24))",
               }}
             >
               SL
@@ -75,7 +75,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
             {signedIn ? (
               <Link
                 to="/performance"
-                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[0_0_24px_-4px_oklch(0.62_0.19_255/0.8)] hover:opacity-90"
+                className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[0_0_24px_-4px_oklch(0.56_0.211_24/0.7)] hover:opacity-90"
               >
                 Open Dashboard
               </Link>
@@ -89,7 +89,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
                 </Link>
                 <Link
                   to="/auth"
-                  className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[0_0_24px_-4px_oklch(0.62_0.19_255/0.8)] hover:opacity-90"
+                  className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-[0_0_24px_-4px_oklch(0.56_0.211_24/0.7)] hover:opacity-90"
                 >
                   Coach Sign in
                 </Link>

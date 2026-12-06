@@ -104,7 +104,7 @@ const button = {
   textDecoration: 'none',
 }
 const pinButton = {
-  backgroundColor: '#3b82f6',
+  backgroundColor: '#d4202f',
   color: '#ffffff',
   fontSize: '14px',
   borderRadius: '8px',

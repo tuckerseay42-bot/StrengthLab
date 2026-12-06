@@ -166,7 +166,7 @@ export function TodaysLiftCard({ athleteId, programId }: Props) {
 
   return (
     <div className="space-y-3">
-      <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card shadow-[0_10px_40px_-15px_rgba(59,130,246,0.35)]">
+      <Card className="overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card shadow-[0_10px_40px_-15px_color-mix(in_oklab,var(--neon-primary)_35%,transparent)]">
         <CardContent className="space-y-4 p-5 sm:p-6">
           {/* Eyebrow / hierarchy */}
           <div className="flex flex-wrap items-center gap-2 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
