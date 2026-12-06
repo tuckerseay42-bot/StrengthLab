@@ -8,6 +8,7 @@ import {
   formatAvg,
   formatPoints,
   rankTeams,
+  seasonStandings,
   teamScore,
   viewRange,
 } from "./accountability";
@@ -217,5 +218,73 @@ describe("formatting", () => {
         { class_period: null },
       ]),
     ).toEqual(["1st", "2nd", "10th"]);
+  });
+});
+
+describe("seasonStandings", () => {
+  const teams = [
+    { id: "r", name: "Red", class_period: "3rd", color: "red", season_id: "s1" },
+    { id: "b", name: "Blue", class_period: "3rd", color: "blue", season_id: "s1" },
+    { id: "g", name: "Gold", class_period: "5th", color: "gold", season_id: "s1" },
+    { id: "old", name: "Old", class_period: "3rd", color: null, season_id: "s0" },
+  ];
+  const links = [
+    { team_id: "r", athlete_id: "k1", season_id: "s1" },
+    { team_id: "r", athlete_id: "k2", season_id: "s1" },
+    { team_id: "b", athlete_id: "k3", season_id: "s1" },
+    { team_id: "g", athlete_id: "k4", season_id: "s1" },
+    { team_id: "old", athlete_id: "k1", season_id: "s0" },
+  ];
+  const att = (id: string, present = true) => ({
+    athlete_id: id,
+    session_date: "2026-12-02",
+    present,
+    status: present ? "present" : "absent",
+  });
+  const range = { from: "2026-12-01", to: "2026-12-06" };
+
+  it("ranks teams inside their own class period, for the chosen season only", () => {
+    const r = seasonStandings({
+      seasonId: "s1",
+      teams,
+      teamAthletes: links,
+      attendance: [att("k1"), att("k2"), att("k3", false), att("k4")],
+      adjustments: [],
+      range,
+    });
+    const byName = Object.fromEntries(r.map((t) => [t.name, t]));
+    expect(Object.keys(byName).sort()).toEqual(["Blue", "Gold", "Red"]); // the old season's team is left out
+    expect(byName.Red).toMatchObject({ avg: 1, rank: 1, kidCount: 2, classPeriod: "3rd" });
+    expect(byName.Blue).toMatchObject({ avg: -1, rank: 2 });
+    expect(byName.Gold).toMatchObject({ rank: 1, classPeriod: "5th" }); // alone in its period
+  });
+
+  it("adds team plus/minus and a kid's own award to the average", () => {
+    const r = seasonStandings({
+      seasonId: "s1",
+      teams,
+      teamAthletes: links,
+      attendance: [att("k3")],
+      adjustments: [
+        {
+          team_id: "b",
+          athlete_id: null,
+          points: 3,
+          created_at: "2026-12-03T17:00:00Z",
+          voided_at: null,
+          season_id: "s1",
+        },
+        {
+          team_id: "b",
+          athlete_id: "k3",
+          points: 2,
+          created_at: "2026-12-03T17:00:00Z",
+          voided_at: null,
+          season_id: "s1",
+        },
+      ],
+      range,
+    });
+    expect(r.find((t) => t.name === "Blue")!.avg).toBe(6); // 1 attendance + 2 award + 3 team, one kid
   });
 });

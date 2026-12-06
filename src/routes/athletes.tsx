@@ -38,8 +38,10 @@ import { getScopedOrgId } from "@/lib/scoped-insert";
 
 export const Route = createFileRoute("/athletes")({
   head: () => ({ meta: [{ title: "Athletes — Strength Lab" }] }),
-  validateSearch: (s: Record<string, unknown>): { edit?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { edit?: string; check?: string } => ({
     edit: typeof s.edit === "string" ? s.edit : undefined,
+    // "attention" opens the roster already filtered to kids whose program needs a look (from Today).
+    check: typeof s.check === "string" ? s.check : undefined,
   }),
   component: AthletesPage,
 });
@@ -101,7 +103,7 @@ function RosterAvatar({ name, photoUrl }: { name: string; photoUrl: string | nul
 function AthletesPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const { edit: editId } = Route.useSearch();
+  const { edit: editId, check: checkFromLink } = Route.useSearch();
   const { data: athletes = [], isLoading } = useQuery(athletesQO);
   const { data: teams = [] } = useQuery(teamsQO);
   const { data: programs = [] } = useQuery(programsQO);
@@ -114,7 +116,9 @@ function AthletesPage() {
   const [classPeriodFilter, setClassPeriodFilter] = useState<string>("all");
   const [trainingGroupFilter, setTrainingGroupFilter] = useState<string>("all");
   const [tagFilter, setTagFilter] = useState<string>("all");
-  const [programCheckFilter, setProgramCheckFilter] = useState<string>("all");
+  const [programCheckFilter, setProgramCheckFilter] = useState<string>(
+    checkFromLink === "attention" ? "attention" : "all",
+  );
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Athlete | null>(null);
   const [form, setForm] = useState<Form>(emptyForm);

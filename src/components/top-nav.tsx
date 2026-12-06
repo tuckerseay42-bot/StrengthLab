@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { cn } from "@/lib/utils";
 
 type NavTo =
+  | "/today"
   | "/performance"
   | "/attendance"
   | "/weight"
@@ -56,9 +57,9 @@ type Item = {
   notOn?: string[];
 };
 
-// The main row. Today points at the current dashboard until the new Today page replaces it.
+// The main row. Schedule points at the Assigned list until its own page replaces it.
 export const MAIN_NAV: Item[] = [
-  { to: "/performance", label: "Today" },
+  { to: "/today", label: "Today" },
   { to: "/attendance", label: "Check-in" },
   { to: "/weight", label: "Weight" },
   { to: "/tests", label: "Tests", alsoActiveOn: ["/maxes"], notOn: ["/tests/kiosk"] },

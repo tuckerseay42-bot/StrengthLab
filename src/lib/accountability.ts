@@ -176,3 +176,67 @@ export function weekLabelStarts(today: string, back = 3): string[] {
   const current = weekStartOf(today);
   return Array.from({ length: back + 1 }, (_, i) => addDays(current, -7 * i));
 }
+
+export type TeamStanding = {
+  teamId: string;
+  name: string;
+  classPeriod: string;
+  color: string | null;
+  kidCount: number;
+  avg: number | null;
+  /** 1 = leading its class period. Null for a team with no kids. */
+  rank: number | null;
+};
+
+/** Every team's average and rank inside its class period, for one season and date range. */
+export function seasonStandings(args: {
+  seasonId: string;
+  teams: {
+    id: string;
+    name: string;
+    class_period: string;
+    color: string | null;
+    season_id: string;
+  }[];
+  teamAthletes: { team_id: string; athlete_id: string; season_id: string }[];
+  attendance: AttendanceLike[];
+  adjustments: (Adjustment & { season_id: string })[];
+  range: DateRange;
+}): TeamStanding[] {
+  const { seasonId, range } = args;
+  const teams = args.teams.filter((t) => t.season_id === seasonId);
+  const links = args.teamAthletes.filter((l) => l.season_id === seasonId);
+  const seasonAdj = args.adjustments.filter((a) => a.season_id === seasonId);
+  const att = attendancePointsByAthlete(
+    args.attendance,
+    links.map((l) => l.athlete_id),
+    range,
+  );
+  const coach = adjustmentsByTeam(seasonAdj, range);
+  const awards = adjustmentsByAthlete(seasonAdj, range);
+
+  const scored = teams.map((t) => {
+    const kids = links.filter((l) => l.team_id === t.id).map((l) => l.athlete_id);
+    const kidPoints = kids.map((id) => (att.get(id) ?? 0) + (awards.get(id) ?? 0));
+    const score = teamScore(kidPoints, coach.get(t.id) ?? 0, kids.length);
+    return { team: t, name: t.name, avg: score.avg, kidCount: kids.length };
+  });
+
+  const periods = Array.from(new Set(scored.map((s) => s.team.class_period)));
+  const out: TeamStanding[] = [];
+  for (const period of periods) {
+    const ranked = rankTeams(scored.filter((s) => s.team.class_period === period));
+    for (const r of ranked) {
+      out.push({
+        teamId: r.team.id,
+        name: r.team.name,
+        classPeriod: period,
+        color: r.team.color,
+        kidCount: r.kidCount,
+        avg: r.avg,
+        rank: r.rank,
+      });
+    }
+  }
+  return out;
+}
