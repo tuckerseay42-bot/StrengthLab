@@ -20,6 +20,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { sendPinSetupEmails } from "@/lib/pin-invite.functions";
 import { publicOrigin } from "@/lib/share-url";
 import { ClearPeriodsButton } from "@/components/class-period-clear";
+import { ProgramIssueTag } from "@/components/program-issue-tag";
+import { programIssues } from "@/lib/program-check";
 import { PageHeader, EmptyState } from "@/components/page-header";
 import { PageSkeleton } from "@/components/loading";
 import { SPORTS, GRADES, GENDERS, GENDER_LABELS, downloadCSV, gradeToGradYear, gradYearToGrade } from "@/lib/domain";
@@ -110,6 +112,7 @@ function AthletesPage() {
   const [classPeriodFilter, setClassPeriodFilter] = useState<string>("all");
   const [trainingGroupFilter, setTrainingGroupFilter] = useState<string>("all");
   const [tagFilter, setTagFilter] = useState<string>("all");
+  const [programCheckFilter, setProgramCheckFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Athlete | null>(null);
   const [form, setForm] = useState<Form>(emptyForm);
@@ -158,8 +161,26 @@ function AthletesPage() {
     return Array.from(s).sort();
   }, [athletes]);
 
+  // Program check: kids with no program, or a program that belongs to a team they are not on.
+  const programIssueByAthlete = useMemo(
+    () =>
+      programIssues(
+        athletes,
+        programs,
+        new Map(teams.map((t) => [t.id, t.name])),
+        teamsByAthlete,
+      ),
+    [athletes, programs, teams, teamsByAthlete],
+  );
+  const programAttentionCount = programIssueByAthlete.size;
+
   const filtered = useMemo(() => {
     let base = filterAthletes(athletes, filters, activeTeamId, teamsByAthlete);
+    if (programCheckFilter === "attention") {
+      base = base.filter((a) => programIssueByAthlete.has(a.id));
+    } else if (programCheckFilter === "no_program" || programCheckFilter === "wrong_team") {
+      base = base.filter((a) => programIssueByAthlete.get(a.id)?.kind === programCheckFilter);
+    }
     if (classPeriodFilter === "__none") base = base.filter((a) => !a.class_period);
     else if (classPeriodFilter !== "all") base = base.filter((a) => a.class_period === classPeriodFilter);
     if (trainingGroupFilter === "__none") base = base.filter((a) => !a.training_group);
@@ -167,7 +188,17 @@ function AthletesPage() {
     if (tagFilter === "__none") base = base.filter((a) => (a.tags ?? []).length === 0);
     else if (tagFilter !== "all") base = base.filter((a) => (a.tags ?? []).includes(tagFilter));
     return base;
-  }, [athletes, filters, activeTeamId, teamsByAthlete, classPeriodFilter, trainingGroupFilter, tagFilter]);
+  }, [
+    athletes,
+    filters,
+    activeTeamId,
+    teamsByAthlete,
+    classPeriodFilter,
+    trainingGroupFilter,
+    tagFilter,
+    programCheckFilter,
+    programIssueByAthlete,
+  ]);
   const teamMap = new Map(teams.map((t) => [t.id, t]));
 
   const toggleSelected = (id: string) =>
@@ -474,6 +505,17 @@ function AthletesPage() {
             ))}
           </SelectContent>
         </Select>
+        <Select value={programCheckFilter} onValueChange={setProgramCheckFilter}>
+          <SelectTrigger className="h-8 w-[190px] text-xs">
+            <SelectValue placeholder="Program check" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Program check: all</SelectItem>
+            <SelectItem value="attention">Needs attention ({programAttentionCount})</SelectItem>
+            <SelectItem value="no_program">No program</SelectItem>
+            <SelectItem value="wrong_team">Wrong team's program</SelectItem>
+          </SelectContent>
+        </Select>
         {filtered.length > 0 && (
           <Button size="sm" variant="ghost" onClick={toggleSelectAllFiltered} className="h-8">
             <CheckSquare className="h-4 w-4" />
@@ -611,6 +653,9 @@ function AthletesPage() {
                         </Select>
                       ) : (
                         <span className="text-xs">{programs.find((p) => p.id === a.program_id)?.name ?? <span className="text-muted-foreground">—</span>}</span>
+                      )}
+                      {programIssueByAthlete.has(a.id) && (
+                        <ProgramIssueTag issue={programIssueByAthlete.get(a.id)!} />
                       )}
                     </TableCell>
                     <TableCell className="max-w-[180px]">
