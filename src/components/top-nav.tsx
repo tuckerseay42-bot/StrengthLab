@@ -1,5 +1,6 @@
 // The Hub's main navigation: one row of plain words across the top (replacing the old side menu),
-// a "More" menu for the pages used less often, and a slide-out menu on a phone.
+// a "More" menu for the pages used less often, and a slide-out menu below 1280px wide (phones and
+// most tablets), where the full row would not fit.
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu } from "lucide-react";
@@ -25,6 +26,7 @@ type NavTo =
   | "/leaderboards"
   | "/rack-console"
   | "/programming"
+  | "/timer"
   | "/training/assigned"
   | "/accountability"
   | "/athletes"
@@ -67,6 +69,7 @@ export const MAIN_NAV: Item[] = [
   { to: "/leaderboards", label: "Leaderboards" },
   { to: "/rack-console", label: "Training View", alsoActiveOn: ["/training-view"] },
   { to: "/programming", label: "Programs", alsoActiveOn: ["/programs", "/workouts"] },
+  { to: "/timer", label: "Timer" },
   { to: "/training/assigned", label: "Schedule" },
   { to: "/accountability", label: "Accountability" },
   { to: "/athletes", label: "Athletes" },
@@ -144,7 +147,7 @@ export function TopNav() {
   return (
     <nav
       aria-label="Main"
-      className="hidden items-center gap-1 overflow-x-auto border-t border-border/40 px-3 py-1.5 lg:flex"
+      className="hidden items-center gap-1 overflow-x-auto border-t border-border/40 px-3 py-1.5 xl:flex"
     >
       {MAIN_NAV.map((n) => (
         <Link
@@ -200,7 +203,7 @@ export function MobileNav() {
   const active = useIsActive();
   const close = () => setOpen(false);
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <Button
         variant="outline"
         size="sm"

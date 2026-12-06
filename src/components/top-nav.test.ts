@@ -27,7 +27,7 @@ describe("which menu item is lit", () => {
 });
 
 describe("the menu", () => {
-  it("has the 11 main items you asked for, in order", () => {
+  it("has the main items you asked for, in order", () => {
     expect(MAIN_NAV.map((i) => i.label)).toEqual([
       "Today",
       "Check-in",
@@ -37,6 +37,7 @@ describe("the menu", () => {
       "Leaderboards",
       "Training View",
       "Programs",
+      "Timer",
       "Schedule",
       "Accountability",
       "Athletes",
