@@ -1,5 +1,6 @@
 import type { RepMax, WorkoutExercise, WorkoutSet } from "./queries";
 import { estimate1RM, predictRepMax, DEFAULT_1RM_FORMULA, type OneRmFormula } from "./one-rm";
+import { newestByReps } from "./rep-max-current";
 
 // Canonical e1RM (see src/lib/one-rm.ts + public.estimate_1rm SQL mirror).
 export const epley = (load: number, reps: number, formula: OneRmFormula = DEFAULT_1RM_FORMULA) =>
@@ -9,8 +10,9 @@ export const epley = (load: number, reps: number, formula: OneRmFormula = DEFAUL
 export const roundToPlate = (n: number, step = 5) => Math.floor(n / step) * step;
 
 /**
- * Best e1RM for an athlete on a given exercise (matches by exercise_id first,
- * falls back to case-insensitive exercise_name).
+ * Current e1RM for an athlete on a given exercise (matches by exercise_id first,
+ * falls back to case-insensitive exercise_name). Uses the newest result per number
+ * of reps, so a correction sticks.
  */
 export function bestE1rm(
   repMaxes: RepMax[],
@@ -30,20 +32,20 @@ export function bestE1rm(
     return idMatch || nameMatch;
   });
 
+  // The NEWEST result is the max (see rep-max-current.ts): one row per number of reps, the most
+  // recent one. Taking the heaviest meant a coach's downward correction was always outvoted by an
+  // older, higher row.
+  const current = newestByReps(matches);
+
   // A programmed "% 1RM" must use the athlete's stored 1RM when one exists.
   // Estimating every 2–5RM and taking the largest could let one bad multi-rep
   // log override a coach-edited training max and inflate every prescription.
-  const storedOneRm = matches
-    .filter((r) => r.reps === 1)
-    .reduce<RepMax | null>(
-      (best, r) => (!best || Number(r.load) > Number(best.load) ? r : best),
-      null,
-    );
+  const storedOneRm = current.get(1) ?? null;
   if (storedOneRm) return { e1rm: Number(storedOneRm.load), source: storedOneRm };
 
   let best = 0;
   let bestRow: RepMax | null = null;
-  for (const r of matches) {
+  for (const r of current.values()) {
     const e = epley(Number(r.load), r.reps, formula);
     if (e > best) {
       best = e;

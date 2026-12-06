@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getScopedOrgId } from "@/lib/scoped-insert";
+import { isNewerRow } from "@/lib/rep-max-current";
+import { easternToday } from "@/lib/weigh-ins";
 import {
   athletesQO, repMaxesQO, exercisesQO, athleteDisplayName, type Athlete, type RepMax,
 } from "@/lib/queries";
@@ -33,7 +35,8 @@ import { toast } from "sonner";
 import { ChevronDown, Dumbbell, Trash2, UserRoundCog } from "lucide-react";
 
 const REPS = [1, 2, 3, 4, 5] as const;
-const today = () => new Date().toISOString().slice(0, 10);
+// The Eastern calendar day, so an evening edit is not filed under tomorrow.
+const today = () => easternToday();
 const key = (athleteId: string, reps: number) => `${athleteId}:${reps}`;
 
 type Draft = Record<string, string>;
@@ -96,7 +99,8 @@ export function RepMaxGrid() {
       if (r.reps < 1 || r.reps > 5) continue;
       const k = key(r.athlete_id, r.reps);
       const cur = m.get(k);
-      if (!cur || Number(r.load) > Number(cur.load)) m.set(k, r);
+      // The NEWEST row is the current value, so a number typed over a higher, older one sticks.
+      if (!cur || isNewerRow(r, cur)) m.set(k, r);
     }
     return m;
   }, [repMaxes, activeExercise]);

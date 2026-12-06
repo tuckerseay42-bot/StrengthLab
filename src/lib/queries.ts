@@ -1,7 +1,6 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getActiveOrgId } from "@/hooks/use-active-org";
-import { toast } from "sonner";
 
 // Super-admin org scoping: when an active org is selected in the switcher,
 // scope org-owned reads to that org. Non-super-admin users are already
@@ -608,79 +607,28 @@ export const workoutSetsQO = queryOptions({
     ),
 });
 
-// Rep maxes power every %-of-1RM prescription. The rollup that turns logged
-// rack sets / lifts into rep_max rows is an org-wide database job that reads
-// every logged set and lift, so it can be slow. It must NEVER hold up the
-// weights on screen: it runs in the background, and when it finishes the maxes
-// are loaded again. It is skipped if it ran in the last couple of minutes in
-// this browser (remembered across page reloads too, since an iPad reloads a lot).
-let lastRepMaxRollup = 0;
-let rollupInFlight = false;
-const ROLLUP_STORAGE_KEY = "sl:last-rep-max-rollup";
-
-function rollupRanWithin(ms: number): boolean {
-  const now = Date.now();
-  if (now - lastRepMaxRollup < ms) return true;
-  try {
-    const saved = Number(window.sessionStorage.getItem(ROLLUP_STORAGE_KEY));
-    if (saved && now - saved < ms) {
-      lastRepMaxRollup = saved;
-      return true;
-    }
-  } catch {
-    /* storage can be blocked; fall through */
-  }
-  return false;
+// Rep maxes power every %-of-1RM prescription. New weights are recorded as they are logged
+// (database triggers) and the newest result is the max (see rep-max-current.ts).
+/**
+ * RETIRED. This used to call rollup_rep_maxes(), which re-derived every kid's best logged weight
+ * from all history and put the old, higher number back over a coach's correction. New weights are
+ * now recorded as they are logged (database triggers), and the newest result is the max, so there
+ * is nothing to roll up. The name stays so the screens that call it keep working.
+ */
+export function refreshRepMaxRollupInBackground(_client: QueryClient, _minGapMs = 120_000) {
+  void _client;
+  void _minGapMs;
 }
 
-// Say so on screen (once per page load): a quiet failure here is exactly how weights
-// and Training Maxes go empty without anyone knowing why.
-let rollupFailureShown = false;
-function reportRollupFailure(e: unknown) {
-  console.error("rollup_rep_maxes failed; prescribed loads may be stale", e);
-  if (rollupFailureShown) return;
-  rollupFailureShown = true;
-  const message = e instanceof Error ? e.message : (e as { message?: string } | null)?.message;
-  toast.error("Couldn't update max lifts, so weights and Training Maxes may be out of date.", {
-    description: message ?? undefined,
-    duration: 12000,
-  });
-}
-
-export function refreshRepMaxRollupInBackground(client: QueryClient, minGapMs = 120_000) {
-  if (rollupInFlight || rollupRanWithin(minGapMs)) return;
-  rollupInFlight = true;
-  lastRepMaxRollup = Date.now();
-  try {
-    window.sessionStorage.setItem(ROLLUP_STORAGE_KEY, String(lastRepMaxRollup));
-  } catch {
-    /* ignore */
-  }
-  void (async () => {
-    try {
-      const { error } = await supabase.rpc("rollup_rep_maxes" as never);
-      // Non-fatal — prescribed loads fall back to whatever rep_maxes already
-      // has — but silent failure here is exactly how "weights stopped
-      // pulling" goes unnoticed for weeks, so at least get it into the console.
-      if (error) reportRollupFailure(error);
-    } catch (e) {
-      reportRollupFailure(e);
-    } finally {
-      rollupInFlight = false;
-    }
-    await client.invalidateQueries({ queryKey: ["rep_maxes"] });
-  })();
-}
-
-// After a kid logs a set, bring the stored maxes up to date a little later (one
-// run for a burst of logging) so the NEXT workout is priced from today's lifts.
+// After a kid logs a set, a trigger in the database may have raised their max a moment later.
+// Reload the stored maxes once for a burst of logging so the next workout is priced from them.
 let postLogRollupTimer: ReturnType<typeof setTimeout> | null = null;
 export function scheduleRepMaxRollupAfterLog(client: QueryClient) {
   if (postLogRollupTimer) clearTimeout(postLogRollupTimer);
   postLogRollupTimer = setTimeout(() => {
     postLogRollupTimer = null;
-    refreshRepMaxRollupInBackground(client, 10_000);
-  }, 20_000);
+    void client.invalidateQueries({ queryKey: ["rep_maxes"] });
+  }, 5_000);
 }
 
 export const repMaxesQO = queryOptions({
