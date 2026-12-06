@@ -334,7 +334,7 @@ function useLocalStorage<T>(key: string, initial: T): [T, (v: T) => void] {
 export const Route = createFileRoute("/rack-console")({
   head: () => ({
     meta: [
-      { title: "Training View — Strength Lab" },
+      { title: "Training View — Catamounts Strength" },
       {
         name: "description",
         content:

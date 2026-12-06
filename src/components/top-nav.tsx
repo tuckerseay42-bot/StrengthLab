@@ -216,7 +216,9 @@ export function MobileNav() {
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-[min(20rem,90vw)] overflow-y-auto p-0">
           <SheetHeader className="border-b border-border/60 px-4 py-3">
-            <SheetTitle className="font-display text-lg tracking-wide">Strength Lab</SheetTitle>
+            <SheetTitle className="font-display text-lg tracking-wide">
+              Catamounts Strength
+            </SheetTitle>
           </SheetHeader>
           <div className="space-y-1 p-2">
             {MAIN_NAV.map((n) => (

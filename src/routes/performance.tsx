@@ -32,7 +32,7 @@ import { AthleteAnalyticsPanel } from "@/components/athlete-analytics-panel";
 import { MetricDayGrid } from "@/components/metric-day-grid";
 
 export const Route = createFileRoute("/performance")({
-  head: () => ({ meta: [{ title: "Performance Dashboard — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Performance Dashboard — Catamounts Strength" }] }),
   validateSearch: (s: Record<string, unknown>): { athlete?: string } => ({
     athlete: typeof s.athlete === "string" ? s.athlete : undefined,
   }),

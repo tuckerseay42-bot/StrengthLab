@@ -110,7 +110,7 @@ export async function exportCardsPdf(
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
-    doc.text(`Generated ${stamp} · Strength Lab`, margin, pageH - 20);
+    doc.text(`Generated ${stamp} · Catamounts Strength`, margin, pageH - 20);
     doc.text(`Page ${i} of ${pages}`, pageW - margin, pageH - 20, { align: "right" });
   }
 

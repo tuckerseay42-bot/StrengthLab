@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { toUserMessage } from "@/lib/db-errors";
 
 export const Route = createFileRoute("/injuries")({
-  head: () => ({ meta: [{ title: "Injuries — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Injuries — Catamounts Strength" }] }),
   component: InjuriesPage,
 });
 

@@ -33,7 +33,7 @@ import { LeaderboardLiveView } from "@/components/leaderboard-live-view";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/leaderboards")({
-  head: () => ({ meta: [{ title: "Leaderboards — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Leaderboards — Catamounts Strength" }] }),
   component: LeaderboardsPage,
 });
 

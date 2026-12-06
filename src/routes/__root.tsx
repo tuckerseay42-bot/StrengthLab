@@ -122,13 +122,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Strength Lab — Athletic Performance Tracker" },
+      { title: "Catamounts Strength — Athletic Performance Tracker" },
       {
         name: "description",
         content:
           "High school strength & conditioning database. Track athletes, tests, lifts, and attendance.",
       },
-      { property: "og:title", content: "Strength Lab — Athletic Performance Tracker" },
+      { property: "og:title", content: "Catamounts Strength — Athletic Performance Tracker" },
       {
         property: "og:description",
         content: "Track athletes, tests, lifts, and attendance for your S&C program.",
@@ -139,6 +139,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -198,13 +199,11 @@ function AppTopBar({
             <Link
               to="/"
               className="flex shrink-0 items-center gap-2"
-              aria-label="Strength Lab home"
+              aria-label="Catamounts Strength home"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-extrabold text-primary-foreground">
-                SL
-              </span>
+              <img src="/logo.png" alt="" className="brand-logo h-9 w-9 shrink-0 object-contain" />
               <span className="hidden font-display text-lg font-extrabold uppercase tracking-wider sm:inline">
-                Strength Lab
+                Catamounts Strength
               </span>
             </Link>
           </>

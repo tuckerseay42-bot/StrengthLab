@@ -52,7 +52,7 @@ function stampFooter(doc: jsPDF) {
     doc.setPage(i);
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
-    doc.text(`Generated ${stamp} · Strength Lab`, 40, pageH - 16);
+    doc.text(`Generated ${stamp} · Catamounts Strength`, 40, pageH - 16);
     doc.text(`Page ${i} of ${pages}`, pageW - 40, pageH - 16, { align: "right" });
   }
 }

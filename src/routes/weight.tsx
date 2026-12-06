@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/weight")({
   head: () => ({
     meta: [
-      { title: "Weight — Strength Lab" },
+      { title: "Weight — Catamounts Strength" },
       {
         name: "description",
         content:

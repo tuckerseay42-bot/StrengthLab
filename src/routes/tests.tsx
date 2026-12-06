@@ -82,7 +82,7 @@ import { toUserMessage } from "@/lib/db-errors";
 import { validateTestValue, implausibleJump } from "@/lib/validation";
 
 export const Route = createFileRoute("/tests")({
-  head: () => ({ meta: [{ title: "Tests — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Tests — Catamounts Strength" }] }),
   component: TestsPage,
 });
 

@@ -37,7 +37,7 @@ import { DuplicateAthletesBanner, useDuplicateAthletes } from "@/components/athl
 import { getScopedOrgId } from "@/lib/scoped-insert";
 
 export const Route = createFileRoute("/athletes")({
-  head: () => ({ meta: [{ title: "Athletes — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Athletes — Catamounts Strength" }] }),
   validateSearch: (s: Record<string, unknown>): { edit?: string; check?: string } => ({
     edit: typeof s.edit === "string" ? s.edit : undefined,
     // "attention" opens the roster already filtered to kids whose program needs a look (from Today).

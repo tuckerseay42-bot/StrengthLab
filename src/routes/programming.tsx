@@ -121,7 +121,7 @@ export const Route = createFileRoute("/programming")({
   validateSearch: (raw) => searchSchema.parse(raw),
   head: () => ({
     meta: [
-      { title: "Programming Workspace — Strength Lab" },
+      { title: "Programming Workspace — Catamounts Strength" },
       {
         name: "description",
         content:

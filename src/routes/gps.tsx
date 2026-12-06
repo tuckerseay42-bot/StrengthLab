@@ -31,7 +31,7 @@ import {
 export const Route = createFileRoute("/gps")({
   head: () => ({
     meta: [
-      { title: "GPS Tool — Strength Lab" },
+      { title: "GPS Tool — Catamounts Strength" },
       { name: "description", content: "Import GPS practice exports and see top speed, player load, sprint yards and load status by athlete." },
     ],
   }),
@@ -326,7 +326,7 @@ function GpsPage() {
           </div>
 
           <footer className="mt-8 border-t border-paper-border pt-4 text-[10px] uppercase tracking-[0.18em] text-paper-muted">
-            Strength Lab Hub · strengthlabhub.com
+            Catamounts Strength
           </footer>
         </div>
       )}

@@ -14,7 +14,7 @@ import { verifyAthletePin } from "@/lib/athlete-pin.functions";
 const REMEMBER_KEY = "sl.rememberMe";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Strength Lab" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Sign in — Catamounts Strength" }, { name: "robots", content: "noindex" }] }),
   validateSearch: (s: Record<string, unknown>): { redirect?: string } => ({ redirect: (s.redirect as string | undefined) ?? undefined }),
   component: AuthPage,
 });

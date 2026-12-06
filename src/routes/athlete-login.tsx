@@ -13,9 +13,9 @@ import { Trophy, LineChart, ClipboardList, KeyRound, ShieldCheck } from "lucide-
 export const Route = createFileRoute("/athlete-login")({
   head: () => ({
     meta: [
-      { title: "Athlete Sign In — Strength Lab Hub" },
+      { title: "Athlete Sign In — Catamounts Strength" },
       { name: "description", content: "Athletes sign in with email + 6-digit PIN to view their report card, PRs, workouts, and tests." },
-      { property: "og:title", content: "Athlete Sign In — Strength Lab Hub" },
+      { property: "og:title", content: "Athlete Sign In — Catamounts Strength" },
       { property: "og:description", content: "See your report card, PRs, and next workout. Sign in with your athlete PIN." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -207,7 +207,7 @@ function AthleteLoginPage() {
                 {busy ? "Signing in…" : "View my report card"}
               </Button>
               <p className="pt-1 text-center text-[11px] text-muted-foreground">
-                Don't have a PIN yet? Your coach can send you a setup link from Strength Lab.
+                Don't have a PIN yet? Your coach can send you a setup link from Catamounts Strength.
               </p>
             </form>
           </div>

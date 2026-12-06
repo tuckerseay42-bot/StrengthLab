@@ -82,7 +82,7 @@ const RANK_OPTIONS: { key: RankKey; label: string }[] = [
 ];
 
 export const Route = createFileRoute("/athleticism-report")({
-  head: () => ({ meta: [{ title: "Athleticism Report — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Athleticism Report — Catamounts Strength" }] }),
   component: AthleticismReportPage,
 });
 

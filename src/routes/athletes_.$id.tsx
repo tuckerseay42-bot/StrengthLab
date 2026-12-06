@@ -39,7 +39,7 @@ import { AthleteGoals } from "@/components/athlete-goals";
 import { AthleteWeightCard } from "@/components/athlete-weight-card";
 
 export const Route = createFileRoute("/athletes_/$id")({
-  head: () => ({ meta: [{ title: "Athlete — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Athlete — Catamounts Strength" }] }),
   component: AthleteCard,
   notFoundComponent: () => (
     <div className="py-16 text-center">

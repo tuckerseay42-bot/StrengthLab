@@ -5,7 +5,7 @@ export const Route = createFileRoute("/")({
     throw redirect({ to: "/today" });
   },
   head: () => ({
-    meta: [{ title: "Strength Lab — Performance OS" }],
+    meta: [{ title: "Catamounts Strength — Performance OS" }],
   }),
   component: () => null,
 });

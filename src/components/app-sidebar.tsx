@@ -128,7 +128,7 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="min-w-0">
               <div className="truncate font-display text-sm leading-none tracking-tight">
-                Strength Lab
+                Catamounts Strength
               </div>
               <div className="mt-0.5 text-[10px] uppercase tracking-widest text-muted-foreground">
                 Performance OS

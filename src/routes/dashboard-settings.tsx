@@ -36,7 +36,7 @@ import {
 import { ArrowLeft, Plus, Trash2, ChevronUp, ChevronDown, Star } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard-settings")({
-  head: () => ({ meta: [{ title: "Dashboard Settings — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Dashboard Settings — Catamounts Strength" }] }),
   component: DashboardSettingsPage,
 });
 

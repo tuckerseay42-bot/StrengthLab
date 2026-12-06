@@ -12,7 +12,7 @@ import { publicOrigin } from "@/lib/share-url";
 export const Route = createFileRoute("/athlete-qr")({
   head: () => ({
     meta: [
-      { title: "Athlete QR — Strength Lab" },
+      { title: "Athlete QR — Catamounts Strength" },
       { name: "robots", content: "noindex" },
     ],
   }),

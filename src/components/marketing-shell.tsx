@@ -20,7 +20,8 @@ export function MarketingShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
+    // Always dark: the page is designed on black, so it must not follow the light theme.
+    <div className="dark relative min-h-screen bg-background text-foreground">
       {/* Neon HUD backdrop */}
       <div
         aria-hidden
@@ -54,17 +55,10 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <Link to="/" className="flex items-center gap-2.5">
-            <span
-              className="grid h-9 w-9 place-items-center rounded-md font-display text-sm font-bold text-white shadow-[0_0_24px_-4px_oklch(0.56_0.211_24/0.7)]"
-              style={{
-                background: "linear-gradient(135deg, oklch(0.6 0.22 25), oklch(0.5 0.2 24))",
-              }}
-            >
-              SL
-            </span>
+            <img src="/logo.png" alt="" className="brand-logo h-10 w-10 shrink-0 object-contain" />
             <div className="leading-tight">
               <div className="font-display text-sm font-semibold tracking-tight">
-                Strength Lab Hub
+                Catamounts Strength
               </div>
               <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                 Performance OS
@@ -103,7 +97,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
 
       <footer className="mt-24 border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <div>© {new Date().getFullYear()} Strength Lab Hub. Built for coaches.</div>
+          <div>© {new Date().getFullYear()} Catamounts Strength. Built for coaches.</div>
           <div className="flex gap-6">
             <Link to="/athlete-login" className="hover:text-foreground">
               Athlete Sign In

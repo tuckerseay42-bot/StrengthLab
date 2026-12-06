@@ -9,7 +9,7 @@ import { toUserMessage } from "@/lib/db-errors";
 import { ALL_ROLES, PERMISSION_KEYS, PERMISSION_LABELS, ROLE_LABELS, useMyPermissions, type AppRole, type PermissionKey } from "@/hooks/use-permissions";
 
 export const Route = createFileRoute("/permissions")({
-  head: () => ({ meta: [{ title: "Roles & Permissions — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Roles & Permissions — Catamounts Strength" }] }),
   component: PermissionsPage,
 });
 

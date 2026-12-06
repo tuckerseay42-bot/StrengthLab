@@ -74,7 +74,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/program-delivery")({
-  head: () => ({ meta: [{ title: "Program Delivery — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Program Delivery — Catamounts Strength" }] }),
   component: ProgramDeliveryPage,
 });
 

@@ -12,7 +12,7 @@ import {
   type AthleteWorkoutEmailRow,
 } from "@/lib/email-templates/athlete-workout";
 
-const SITE_NAME = "StrengthLab";
+const SITE_NAME = "Catamounts Strength";
 const SENDER_DOMAIN = "notify.strengthlabhub.com";
 const FROM_DOMAIN = "strengthlabhub.com";
 const MAX_ATHLETES = 300;

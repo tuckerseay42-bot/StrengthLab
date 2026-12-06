@@ -28,7 +28,7 @@ import { Switch } from "@/components/ui/switch";
 import { useParentNotificationSettings } from "@/hooks/use-parent-notifications";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "Settings — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Settings — Catamounts Strength" }] }),
   component: SettingsPage,
 });
 

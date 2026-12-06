@@ -36,7 +36,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/timer")({
-  head: () => ({ meta: [{ title: "Timer — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Timer — Catamounts Strength" }] }),
   component: TimerPage,
 });
 

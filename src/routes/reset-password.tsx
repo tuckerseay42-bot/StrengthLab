@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { toUserMessage } from "@/lib/db-errors";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Reset password — Strength Lab" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Reset password — Catamounts Strength" }, { name: "robots", content: "noindex" }] }),
   component: ResetPasswordPage,
 });
 

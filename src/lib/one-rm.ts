@@ -1,4 +1,4 @@
-// Canonical one-rep-max estimation for Strength Lab.
+// Canonical one-rep-max estimation for Catamounts Strength.
 // The SQL mirror of this file is public.estimate_1rm(load, reps, formula) — keep
 // the two in sync. Any change here must be applied there in the same migration.
 //

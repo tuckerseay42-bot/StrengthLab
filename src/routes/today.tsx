@@ -38,7 +38,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/today")({
-  head: () => ({ meta: [{ title: "Today — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Today — Catamounts Strength" }] }),
   component: TodayPage,
 });
 

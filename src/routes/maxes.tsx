@@ -27,9 +27,9 @@ import { RepMaxGrid } from "@/components/rep-max-grid";
 export const Route = createFileRoute("/maxes")({
   head: () => ({
     meta: [
-      { title: "Training Maxes & Rep Maxes — Strength Lab" },
+      { title: "Training Maxes & Rep Maxes — Catamounts Strength" },
       { name: "description", content: "See every athlete's rep maxes, estimated 1RMs and training maxes, and spot who is missing data for a lift or run." },
-      { property: "og:title", content: "Training Maxes & Rep Maxes — Strength Lab" },
+      { property: "og:title", content: "Training Maxes & Rep Maxes — Catamounts Strength" },
       { property: "og:description", content: "Rep maxes, estimated 1RMs, training maxes and data-coverage checks for your roster." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

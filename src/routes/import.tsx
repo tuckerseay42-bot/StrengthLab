@@ -84,7 +84,7 @@ const TEMPLATES: Record<EntityKind, { headers: string[]; sample: string[] }> = {
 };
 
 export const Route = createFileRoute("/import")({
-  head: () => ({ meta: [{ title: "CSV Import — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "CSV Import — Catamounts Strength" }] }),
   component: ImportPage,
 });
 

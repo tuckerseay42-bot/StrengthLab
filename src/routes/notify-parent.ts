@@ -11,7 +11,7 @@ import { ParentInjuryEmail } from "@/lib/email-templates/parent-injury";
 import { ParentMissedSessionEmail } from "@/lib/email-templates/parent-missed-session";
 import { ParentPrEmail } from "@/lib/email-templates/parent-pr";
 
-const SITE_NAME = "StrengthLab";
+const SITE_NAME = "Catamounts Strength";
 const SENDER_DOMAIN = "notify.strengthlabhub.com";
 const FROM_DOMAIN = "strengthlabhub.com";
 

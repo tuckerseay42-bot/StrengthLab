@@ -32,7 +32,7 @@ type KioskResult = {
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
-      { title: "Team Check-In — Strength Lab" },
+      { title: "Team Check-In — Catamounts Strength" },
       { name: "description", content: "Mark yourself present and log today's bodyweight." },
       { name: "robots", content: "noindex" },
     ],

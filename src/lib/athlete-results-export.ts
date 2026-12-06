@@ -68,7 +68,7 @@ export function buildAthleteResultsPdf(opts: {
 
   doc.setFontSize(8);
   doc.setTextColor(148, 163, 184);
-  doc.text(`Generated ${new Date().toLocaleString()} · Strength Lab`, margin, pageH - 20);
+  doc.text(`Generated ${new Date().toLocaleString()} · Catamounts Strength`, margin, pageH - 20);
 
   return doc;
 }

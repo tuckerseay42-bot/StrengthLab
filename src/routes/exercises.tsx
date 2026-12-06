@@ -24,7 +24,7 @@ import { MOVEMENT_PATTERNS } from "@/lib/movement-patterns";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/exercises")({
-  head: () => ({ meta: [{ title: "Exercises & Lifts — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Exercises & Lifts — Catamounts Strength" }] }),
   validateSearch: z.object({ tab: z.enum(["library", "lifts"]).optional() }),
   component: ExercisesAndLiftsPage,
 });

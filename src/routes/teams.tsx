@@ -55,7 +55,7 @@ import { toUserMessage } from "@/lib/db-errors";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 
 export const Route = createFileRoute("/teams")({
-  head: () => ({ meta: [{ title: "Teams — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Teams — Catamounts Strength" }] }),
   component: TeamsPage,
 });
 

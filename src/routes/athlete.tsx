@@ -74,7 +74,7 @@ import { TodaysLiftCard } from "@/components/todays-lift-card";
 
 export const Route = createFileRoute("/athlete")({
   head: () => ({
-    meta: [{ title: "My Dashboard — Strength Lab" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "My Dashboard — Catamounts Strength" }, { name: "robots", content: "noindex" }],
   }),
   validateSearch: (s: Record<string, unknown>): { claim?: string; setupPin?: boolean } => ({
     claim: s.claim as string | undefined,

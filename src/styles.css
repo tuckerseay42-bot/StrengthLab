@@ -489,3 +489,8 @@ button, [role="button"], a, input, select, textarea {
     page-break-after: auto;
   }
 }
+
+/* The logo's dark bars and black outline vanish on the dark theme; a thin light edge keeps its shape. */
+.dark .brand-logo {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.75)) drop-shadow(0 0 5px rgb(255 255 255 / 0.12));
+}

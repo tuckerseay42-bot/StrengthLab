@@ -22,7 +22,7 @@ import {
 export const Route = createFileRoute("/setup")({
   head: () => ({
     meta: [
-      { title: "Set up your organization — Strength Lab" },
+      { title: "Set up your organization — Catamounts Strength" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -84,7 +84,7 @@ function SetupWizard() {
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
             <Dumbbell className="h-4 w-4" />
           </div>
-          Strength Lab setup
+          Catamounts Strength setup
         </div>
         <button
           type="button"

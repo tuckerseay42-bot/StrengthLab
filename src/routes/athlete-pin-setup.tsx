@@ -13,10 +13,10 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/athlete-pin-setup")({
   head: () => ({
     meta: [
-      { title: "Set Athlete PIN — Strength Lab Hub" },
-      { name: "description", content: "Athletes create or reset their private 6-digit Strength Lab Hub PIN from a coach email link." },
-      { property: "og:title", content: "Set Athlete PIN — Strength Lab Hub" },
-      { property: "og:description", content: "Create or reset your private 6-digit Strength Lab Hub athlete PIN." },
+      { title: "Set Athlete PIN — Catamounts Strength" },
+      { name: "description", content: "Athletes create or reset their private 6-digit Catamounts Strength PIN from a coach email link." },
+      { property: "og:title", content: "Set Athlete PIN — Catamounts Strength" },
+      { property: "og:description", content: "Create or reset your private 6-digit Catamounts Strength athlete PIN." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

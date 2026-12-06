@@ -73,7 +73,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/accountability")({
   head: () => ({
     meta: [
-      { title: "Accountability Board — Strength Lab" },
+      { title: "Accountability Board — Catamounts Strength" },
       {
         name: "description",
         content:

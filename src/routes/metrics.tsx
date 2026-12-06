@@ -22,7 +22,7 @@ import { toUserMessage } from "@/lib/db-errors";
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog";
 
 export const Route = createFileRoute("/metrics")({
-  head: () => ({ meta: [{ title: "Custom Metrics — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Custom Metrics — Catamounts Strength" }] }),
   component: MetricsPage,
 });
 

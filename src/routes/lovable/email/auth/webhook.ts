@@ -154,7 +154,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
         }
 
         const subject = isPinSetupUrl(payload.data.url)
-          ? 'Set your Strength Lab PIN'
+          ? 'Set your Catamounts Strength PIN'
           : EMAIL_SUBJECTS[emailType] || 'Notification'
 
         // Render React Email to HTML and plain text

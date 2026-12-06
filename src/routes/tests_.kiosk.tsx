@@ -63,7 +63,7 @@ import { fullscreenApiSupported } from "@/lib/fullscreen";
 
 export const Route = createFileRoute("/tests_/kiosk")({
   head: () => ({
-    meta: [{ title: "Test Kiosk — Strength Lab" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Test Kiosk — Catamounts Strength" }, { name: "robots", content: "noindex" }],
   }),
   component: TestKioskPage,
 });

@@ -6,6 +6,6 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 // overlapping nav systems. Live (Facility view) stays reachable from
 // Training View's own "Facility view" link instead of adding a 6th tab.
 export const Route = createFileRoute("/training")({
-  head: () => ({ meta: [{ title: "Training — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Training — Catamounts Strength" }] }),
   component: () => <Outlet />,
 });

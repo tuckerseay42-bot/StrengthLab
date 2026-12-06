@@ -64,7 +64,7 @@ function lastNameOf(a: Athlete): string {
 }
 
 export const Route = createFileRoute("/attendance")({
-  head: () => ({ meta: [{ title: "Attendance — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Attendance — Catamounts Strength" }] }),
   component: AttendancePage,
 });
 

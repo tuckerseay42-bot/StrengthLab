@@ -241,7 +241,7 @@ function ReportPage2({
         not a medical evaluation. It is a coaching discussion tool for training emphasis and program
         sequencing, not a clearance, diagnosis, or guarantee of future performance.
       </p>
-      <p className={cn(styles.footer, "font-mono")}>Strength Lab · Athleticism Report</p>
+      <p className={cn(styles.footer, "font-mono")}>Catamounts Strength · Athleticism Report</p>
     </div>
   );
 }

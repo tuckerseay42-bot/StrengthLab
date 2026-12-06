@@ -15,7 +15,7 @@ import { CheckCircle2 } from "lucide-react";
 import { CenteredSpinner } from "@/components/loading";
 
 export const Route = createFileRoute("/join/$token")({
-  head: ({ params }) => ({ meta: [{ title: "Join Team — Strength Lab" }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Join your team" }] }),
+  head: ({ params }) => ({ meta: [{ title: "Join Team — Catamounts Strength" }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Join your team" }] }),
   component: JoinPage,
   notFoundComponent: () => (
     <div className="mx-auto max-w-md py-16 text-center">

@@ -15,7 +15,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { requestAthleteAccessLink } from "@/lib/athlete-access.functions";
 
 export const Route = createFileRoute("/athlete-join/$token")({
-  head: () => ({ meta: [{ title: "Athlete Sign-In — Strength Lab" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Athlete Sign-In — Catamounts Strength" }, { name: "robots", content: "noindex" }] }),
   component: AthleteJoin,
   notFoundComponent: () => (
     <div className="mx-auto max-w-md py-16 text-center">

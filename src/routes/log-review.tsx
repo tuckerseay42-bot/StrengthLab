@@ -30,7 +30,7 @@ import { useActiveTeamId } from "@/hooks/use-active-team";
 
 export const Route = createFileRoute("/log-review")({
   head: () => ({ meta: [
-    { title: "Daily Training Log Review — Strength Lab" },
+    { title: "Daily Training Log Review — Catamounts Strength" },
     { name: "description", content: "Review athlete-logged sets, catch outliers, and approve or reject flagged entries." },
   ] }),
   component: LogReview,

@@ -35,7 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/training/live")({
-  head: () => ({ meta: [{ title: "Live Training — Strength Lab" }] }),
+  head: () => ({ meta: [{ title: "Live Training — Catamounts Strength" }] }),
   component: LiveTrainingPage,
 });
 
