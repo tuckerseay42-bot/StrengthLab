@@ -1,3 +1,4 @@
+import { normPeriod } from "@/lib/class-period-clear";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -133,12 +134,15 @@ export function Filters({
   onChange,
   athletes,
   showDates = true,
+  showClassPeriod = false,
   className,
 }: {
   value: FilterState;
   onChange: (v: FilterState) => void;
   athletes: Athlete[];
   showDates?: boolean;
+  /** The class period picker at the top of the page covers this, so it is hidden unless asked for. */
+  showClassPeriod?: boolean;
   className?: string;
 }) {
   const positions = useMemo(() => {
@@ -191,14 +195,16 @@ export function Filters({
         value={value.gender ?? "all"}
         onChange={(v) => onChange({ ...value, gender: v })}
       />
-      <MultiSelect
-        label="Class periods"
-        allLabel="All class periods"
-        width="w-[150px]"
-        options={classPeriods.map((cp) => ({ value: cp, label: cp }))}
-        value={value.classPeriod ?? "all"}
-        onChange={(v) => onChange({ ...value, classPeriod: v })}
-      />
+      {showClassPeriod && (
+        <MultiSelect
+          label="Class periods"
+          allLabel="All class periods"
+          width="w-[150px]"
+          options={classPeriods.map((cp) => ({ value: cp, label: cp }))}
+          value={value.classPeriod ?? "all"}
+          onChange={(v) => onChange({ ...value, classPeriod: v })}
+        />
+      )}
       {showDates && (
         <>
           <Input
@@ -226,8 +232,12 @@ export function filterAthletes(
   f: FilterState,
   activeTeamId?: string | null,
   teamsByAthlete?: Map<string, Set<string>>,
+  /** The class period picked at the top of the page (null/undefined = all periods). */
+  activePeriod?: string | null,
 ) {
+  const periodKey = activePeriod ? normPeriod(activePeriod) : "";
   return athletes.filter((a) => {
+    if (periodKey && normPeriod(a.class_period) !== periodKey) return false;
     if (activeTeamId) {
       const extras = teamsByAthlete?.get(a.id);
       const belongs = a.team_id === activeTeamId || (extras?.has(activeTeamId) ?? false);

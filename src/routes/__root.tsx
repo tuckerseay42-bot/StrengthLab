@@ -38,9 +38,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { TeamSwitcher } from "@/components/team-switcher";
 import { OrgSwitcher } from "@/components/org-switcher";
-import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle, useTheme } from "@/components/theme-toggle";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { MobileNav, TopNav } from "@/components/top-nav";
+import { PeriodSwitcher } from "@/components/period-switcher";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -177,54 +177,72 @@ function AppTopBar({
   wide?: boolean;
 }) {
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 flex items-center gap-2 border-b border-border/60 bg-background/85 px-3 backdrop-blur",
-        wide ? "h-12" : "h-14",
-      )}
-    >
-      {wide ? (
-        // Training View uses the whole screen: no side tab, just a way back to the Hub.
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-accent"
-        >
-          <ArrowLeft className="h-4 w-4" /> Hub
-        </Link>
-      ) : (
-        <SidebarTrigger />
-      )}
-      <div className="ml-auto flex items-center gap-2">
-        <OrgSwitcher />
-        <TeamSwitcher />
-        <ThemeToggle />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-accent"
-              aria-label="Account"
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-2 px-3",
+          wide ? "min-h-12 py-1" : "min-h-14 py-1.5",
+        )}
+      >
+        {wide ? (
+          // Training View uses the whole screen: no menu row, just a way back to the Hub.
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-accent"
+          >
+            <ArrowLeft className="h-4 w-4" /> Hub
+          </Link>
+        ) : (
+          <>
+            <MobileNav />
+            <Link
+              to="/"
+              className="flex shrink-0 items-center gap-2"
+              aria-label="Strength Lab home"
             >
-              <UserIcon className="h-4 w-4" />
-              <span className="hidden max-w-[140px] truncate sm:inline">
-                {userEmail ?? "Coach"}
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-extrabold text-primary-foreground">
+                SL
               </span>
-              <ChevronDown className="h-3.5 w-3.5 opacity-70" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" sideOffset={6} className="min-w-[14rem]">
-            {userEmail && (
-              <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
-                {userEmail}
-              </DropdownMenuLabel>
-            )}
-            {userEmail && <DropdownMenuSeparator />}
-            <DropdownMenuItem onSelect={onSignOut}>
-              <LogOut className="mr-2 h-4 w-4" /> Sign out
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              <span className="hidden font-display text-lg font-extrabold uppercase tracking-wider sm:inline">
+                Strength Lab
+              </span>
+            </Link>
+          </>
+        )}
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <OrgSwitcher />
+          <TeamSwitcher />
+          <PeriodSwitcher />
+          <ThemeToggle />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-accent"
+                aria-label="Account"
+              >
+                <UserIcon className="h-4 w-4" />
+                <span className="hidden max-w-[140px] truncate lg:inline">
+                  {userEmail ?? "Coach"}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={6} className="min-w-[14rem]">
+              {userEmail && (
+                <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                  {userEmail}
+                </DropdownMenuLabel>
+              )}
+              {userEmail && <DropdownMenuSeparator />}
+              <DropdownMenuItem onSelect={onSignOut}>
+                <LogOut className="mr-2 h-4 w-4" /> Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
+      {!wide && <TopNav />}
     </header>
   );
 }
@@ -337,7 +355,7 @@ function RootComponent() {
           : wideMode
             ? "flex-1 px-2 py-2"
             : useCoachShell
-              ? "flex-1 px-4 py-6 pb-20"
+              ? "mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 pb-20"
               : athleteMode
                 ? "mx-auto max-w-3xl px-4 py-4 pb-20"
                 : "mx-auto max-w-6xl px-4 py-6 pb-20",
@@ -356,15 +374,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {useCoachShell ? (
-        <SidebarProvider>
-          <div className="flex min-h-screen w-full bg-background">
-            {!wideMode && <AppSidebar />}
-            <div className="flex flex-1 flex-col min-w-0">
-              <AppTopBar userEmail={userEmail} onSignOut={handleSignOut} wide={wideMode} />
-              {inner}
-            </div>
-          </div>
-        </SidebarProvider>
+        <div className="flex min-h-screen w-full flex-col bg-background">
+          <AppTopBar userEmail={userEmail} onSignOut={handleSignOut} wide={wideMode} />
+          {inner}
+        </div>
       ) : (
         <div className="min-h-screen bg-background">{inner}</div>
       )}

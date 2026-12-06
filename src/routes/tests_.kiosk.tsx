@@ -23,6 +23,7 @@ import { toUserMessage } from "@/lib/db-errors";
 import { mergedTestTypes } from "@/lib/domain";
 import { validateTestValue, implausibleJump } from "@/lib/validation";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { emptyFilters, filterAthletes } from "@/components/filters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -120,6 +121,7 @@ function TestKioskPage() {
   const { data: tests = [] } = useQuery(testsQO);
   const { data: athleteTeams = [] } = useQuery(athleteTeamsQO);
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
 
   const allTestTypes = useMemo(
     () => mergedTestTypes(customTypes, customMetrics),
@@ -247,8 +249,8 @@ function TestKioskPage() {
     return m;
   }, [athleteTeams]);
   const roster = useMemo(
-    () => filterAthletes(athletes, emptyFilters, activeTeamId, teamsByAthlete),
-    [athletes, activeTeamId, teamsByAthlete],
+    () => filterAthletes(athletes, emptyFilters, activeTeamId, teamsByAthlete, activePeriod),
+    [athletes, activeTeamId, teamsByAthlete, activePeriod],
   );
   const boardRoster = useMemo(() => {
     const q = boardSearch.trim().toLowerCase();

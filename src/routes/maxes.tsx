@@ -18,6 +18,7 @@ import { TEST_TYPES, testTypeMeta as baseTestTypeMeta } from "@/lib/domain";
 import { estimate1RM, ONE_RM_META } from "@/lib/one-rm";
 import { useOrg1RMFormula } from "@/hooks/use-1rm-formula";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Dumbbell, AlertTriangle, Download } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -64,6 +65,7 @@ function MaxesPage() {
   const { data: customTypes = [] } = useQuery(testTypesQO);
   const formula = useOrg1RMFormula();
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
 
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
   const [search, setSearch] = useState("");
@@ -132,11 +134,11 @@ function MaxesPage() {
 
   // ---- athletes ---------------------------------------------------------
   const roster = useMemo(() => {
-    const base = filterAthletes(athletes, filters, activeTeamId);
+    const base = filterAthletes(athletes, filters, activeTeamId, undefined, activePeriod);
     const q = search.trim().toLowerCase();
     const rows = q ? base.filter((a) => athleteDisplayName(a).toLowerCase().includes(q)) : base;
     return rows.sort((a, b) => athleteDisplayName(a).localeCompare(athleteDisplayName(b)));
-  }, [athletes, filters, activeTeamId, search]);
+  }, [athletes, filters, activeTeamId, activePeriod, search]);
 
   // ---- value lookup -----------------------------------------------------
   const bestLift = useMemo(() => {

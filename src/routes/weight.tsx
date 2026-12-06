@@ -28,6 +28,7 @@ import {
   type WeekSummary,
 } from "@/lib/weigh-ins";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { Filters, emptyFilters, filterAthletes, type FilterState } from "@/components/filters";
 import { PageHeader, EmptyState, ErrorState } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -123,6 +124,7 @@ function GroupCell({ g, isThisWeek }: { g: GroupWeek; isThisWeek: boolean }) {
 function WeightPage() {
   const qc = useQueryClient();
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
   const { data: athletes = [], isLoading: athletesLoading } = useQuery(athletesQO);
   const { data: athleteTeams = [] } = useQuery(athleteTeamsQO);
   const weighInsQ = useQuery(weighInsQO);
@@ -161,10 +163,10 @@ function WeightPage() {
       s.add(at.team_id);
       byAthlete.set(at.athlete_id, s);
     }
-    const base = filterAthletes(athletes, filters, activeTeamId, byAthlete);
+    const base = filterAthletes(athletes, filters, activeTeamId, byAthlete, activePeriod);
     const q = search.trim().toLowerCase();
     return q ? base.filter((a) => athleteDisplayName(a).toLowerCase().includes(q)) : base;
-  }, [athletes, athleteTeams, filters, activeTeamId, search]);
+  }, [athletes, athleteTeams, filters, activeTeamId, activePeriod, search]);
 
   const rows = useMemo(() => {
     const byAthlete = new Map<string, WeighInRow[]>();

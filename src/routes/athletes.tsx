@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { athletesQO, teamsQO, programsQO, athleteTeamsQO, athleteDisplayName, titleCaseName, type Athlete } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { Filters, emptyFilters, filterAthletes } from "@/components/filters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,6 +107,7 @@ function AthletesPage() {
   const { data: programs = [] } = useQuery(programsQO);
   const { data: athleteTeams = [] } = useQuery(athleteTeamsQO);
   const [activeTeamId, setActiveTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
   const [prefs] = useUnitPrefs();
   const { allowed: canAssignProgram } = usePermission("workouts.edit");
   const [filters, setFilters] = useState({ ...emptyFilters, from: "", to: "" });
@@ -175,7 +177,7 @@ function AthletesPage() {
   const programAttentionCount = programIssueByAthlete.size;
 
   const filtered = useMemo(() => {
-    let base = filterAthletes(athletes, filters, activeTeamId, teamsByAthlete);
+    let base = filterAthletes(athletes, filters, activeTeamId, teamsByAthlete, activePeriod);
     if (programCheckFilter === "attention") {
       base = base.filter((a) => programIssueByAthlete.has(a.id));
     } else if (programCheckFilter === "no_program" || programCheckFilter === "wrong_team") {
@@ -192,6 +194,7 @@ function AthletesPage() {
     athletes,
     filters,
     activeTeamId,
+    activePeriod,
     teamsByAthlete,
     classPeriodFilter,
     trainingGroupFilter,
@@ -474,8 +477,8 @@ function AthletesPage() {
             <SelectValue placeholder="Class period" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All periods</SelectItem>
-            <SelectItem value="__none">No period</SelectItem>
+            <SelectItem value="all">Any period</SelectItem>
+            <SelectItem value="__none">No period yet</SelectItem>
             {classPeriodOptions.map((p) => (
               <SelectItem key={p} value={p}>{p}</SelectItem>
             ))}

@@ -26,6 +26,7 @@ import { EmptyState } from "@/components/page-header";
 import { Filters, emptyFilters, filterAthletes, type FilterState } from "@/components/filters";
 import { AthleteCombobox } from "@/components/athlete-combobox";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { useOrg1RMFormula } from "@/hooks/use-1rm-formula";
 import { estimate1RM, ONE_RM_META } from "@/lib/one-rm";
 import { implausibleJump } from "@/lib/validation";
@@ -47,6 +48,7 @@ export function RepMaxGrid() {
   const { data: repMaxes = [] } = useQuery(repMaxesQO);
   const { data: exercises = [] } = useQuery(exercisesQO);
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
   const formula = useOrg1RMFormula();
 
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
@@ -83,11 +85,11 @@ export function RepMaxGrid() {
   );
 
   const roster = useMemo(() => {
-    const base = filterAthletes(athletes, filters, activeTeamId);
+    const base = filterAthletes(athletes, filters, activeTeamId, undefined, activePeriod);
     const q = search.trim().toLowerCase();
     const rows = q ? base.filter((a) => athleteDisplayName(a).toLowerCase().includes(q)) : base;
     return rows.sort((a, b) => athleteDisplayName(a).localeCompare(athleteDisplayName(b)));
-  }, [athletes, filters, activeTeamId, search]);
+  }, [athletes, filters, activeTeamId, activePeriod, search]);
 
   // athleteId:reps → best stored row for the selected lift
   const grid = useMemo(() => {

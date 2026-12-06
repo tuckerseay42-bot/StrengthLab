@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentOrgId } from "@/hooks/use-current-org";
 import { Filters, emptyFilters, filterAthletes, inDateRange } from "@/components/filters";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -142,6 +143,7 @@ function TestsPage() {
   } | null>(null);
 
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
   const teamsByAthlete = useMemo(() => {
     const m = new Map<string, Set<string>>();
     for (const r of athleteTeams) {
@@ -163,8 +165,8 @@ function TestsPage() {
     return best;
   };
   const scopedAthletes = useMemo(
-    () => filterAthletes(athletes, filters, activeTeamId, teamsByAthlete),
-    [athletes, filters, activeTeamId, teamsByAthlete],
+    () => filterAthletes(athletes, filters, activeTeamId, teamsByAthlete, activePeriod),
+    [athletes, filters, activeTeamId, teamsByAthlete, activePeriod],
   );
   const scopedIds = useMemo(() => new Set(scopedAthletes.map((a) => a.id)), [scopedAthletes]);
 

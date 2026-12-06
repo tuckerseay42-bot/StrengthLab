@@ -39,6 +39,7 @@ import {
 import { AthleticismQualityBoard } from "@/components/athleticism-quality-board";
 import { AthleticismRosterTable } from "@/components/athleticism-roster-table";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { AthleteCombobox } from "@/components/athlete-combobox";
 import { Filters, emptyFilters, filterAthletes } from "@/components/filters";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -139,6 +140,7 @@ function AthleticismReportPage() {
   const [mode, setMode] = useState<"single" | "team">("single");
   const [rankBy, setRankBy] = useState<RankKey>("overall");
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
 
   useEffect(() => {
     if (!athleteId && athletes.length) setAthleteId(athletes[0].id);
@@ -268,8 +270,8 @@ function AthleticismReportPage() {
   >(null);
 
   const batchCandidates = useMemo(
-    () => filterAthletes(athletes, batchFilters, activeTeamId),
-    [athletes, batchFilters, activeTeamId],
+    () => filterAthletes(athletes, batchFilters, activeTeamId, undefined, activePeriod),
+    [athletes, batchFilters, activeTeamId, activePeriod],
   );
   const batchSelected = useMemo(
     () => batchCandidates.filter((a) => !batchExcluded.has(a.id)),
@@ -889,6 +891,7 @@ function AthleticismReportPage() {
               onChange={setBatchFilters}
               athletes={athletes}
               showDates={false}
+              showClassPeriod
             />
             <p className="text-xs text-muted-foreground">
               {batchSelected.length} of {batchCandidates.length} match

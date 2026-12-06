@@ -12,6 +12,7 @@ import {
 } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { Filters, emptyFilters, filterAthletes, inDateRange } from "@/components/filters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,6 +75,7 @@ function AttendancePage() {
   const { data: weighIns = [] } = useQuery(weighInsQO);
   const { data: athleteTeams = [] } = useQuery(athleteTeamsQO);
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
   const [filters, setFilters] = useState(emptyFilters);
   const [sessionDate, setSessionDate] = useState(easternToday());
   const { data: teams = [] } = useQuery(teamsQO);
@@ -119,8 +121,8 @@ function AttendancePage() {
   }, [athleteTeams]);
   const byId = useMemo(() => new Map(athletes.map((a) => [a.id, a])), [athletes]);
   const roster = useMemo(
-    () => filterAthletes(athletes, filters, activeTeamId, teamsByAthlete),
-    [athletes, filters, activeTeamId, teamsByAthlete],
+    () => filterAthletes(athletes, filters, activeTeamId, teamsByAthlete, activePeriod),
+    [athletes, filters, activeTeamId, teamsByAthlete, activePeriod],
   );
   const rosterIds = useMemo(() => new Set(roster.map((a) => a.id)), [roster]);
 
