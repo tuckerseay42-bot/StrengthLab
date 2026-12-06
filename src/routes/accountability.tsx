@@ -23,6 +23,8 @@ import { useMyPermissions } from "@/hooks/use-permissions";
 import { getScopedIds } from "@/lib/scoped-insert";
 import { toUserMessage } from "@/lib/db-errors";
 import { easternToday } from "@/lib/weigh-ins";
+import { useActivePeriod } from "@/hooks/use-active-period";
+import { normPeriod } from "@/lib/class-period-clear";
 import {
   adjustmentsByAthlete,
   adjustmentsByTeam,
@@ -116,8 +118,14 @@ function AccountabilityPage() {
 
   const season = seasons.find((s) => !s.ended_at) ?? null;
   const periods = useMemo(() => classPeriods(athletes), [athletes]);
+  // The board shows one class period at a time. It follows the picker at the top of the page;
+  // with "All periods" picked it keeps the last period chosen here (or the first one).
+  const [globalPeriod, setGlobalPeriod] = useActivePeriod();
   const [periodPick, setPeriodPick] = useState<string>("");
-  const period = periods.includes(periodPick) ? periodPick : (periods[0] ?? "");
+  const fromTop = globalPeriod
+    ? periods.find((p) => normPeriod(p) === normPeriod(globalPeriod))
+    : undefined;
+  const period = fromTop ?? (periods.includes(periodPick) ? periodPick : (periods[0] ?? ""));
   const [view, setView] = useState<BoardView>("season");
 
   const [teamsOpen, setTeamsOpen] = useState(false);
@@ -283,7 +291,13 @@ function AccountabilityPage() {
               {season.name}
               <span className="ml-2 text-xs text-muted-foreground">since {season.start_date}</span>
             </span>
-            <Select value={period} onValueChange={setPeriodPick}>
+            <Select
+              value={period}
+              onValueChange={(v) => {
+                setPeriodPick(v);
+                setGlobalPeriod(v);
+              }}
+            >
               <SelectTrigger className="h-9 w-40">
                 <SelectValue placeholder="Class period" />
               </SelectTrigger>

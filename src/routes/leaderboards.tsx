@@ -23,6 +23,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, Trophy, Download, Pencil, Crown, Radio } from "lucide-react";
+import { useActivePeriod } from "@/hooks/use-active-period";
+import { filterAthletes, emptyFilters } from "@/components/filters";
 import { toast } from "sonner";
 import { getScopedOrgId } from "@/lib/scoped-insert";
 import { toUserMessage } from "@/lib/db-errors";
@@ -76,7 +78,13 @@ function LeaderboardsPage() {
   const qc = useQueryClient();
   const { data: boards = [], isLoading: boardsLoading } = useQuery(leaderboardsQO);
   const { data: metrics = [] } = useQuery(customMetricsQO);
-  const { data: athletes = [] } = useQuery(athletesQO);
+  const { data: allAthletes = [] } = useQuery(athletesQO);
+  // Only the class period picked at the top of the page (or everyone).
+  const [activePeriod] = useActivePeriod();
+  const athletes = useMemo(
+    () => filterAthletes(allAthletes, emptyFilters, null, undefined, activePeriod),
+    [allAthletes, activePeriod],
+  );
   const { data: tests = [] } = useQuery(testsQO);
   const { data: lifts = [] } = useQuery(liftsQO);
   const { data: exercises = [] } = useQuery(exercisesQO);

@@ -38,6 +38,7 @@ import { publicOrigin } from "@/lib/share-url";
 import { toUserMessage } from "@/lib/db-errors";
 import { usePermission } from "@/hooks/use-permissions";
 import { useActiveTeamId } from "@/hooks/use-active-team";
+import { useActivePeriod } from "@/hooks/use-active-period";
 import { PageHeader, EmptyState } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -82,6 +83,7 @@ type Tab = "print" | "present" | "athlete" | "rack";
 function ProgramDeliveryPage() {
   const { allowed: canExport } = usePermission("workouts.view");
   const [activeTeamId] = useActiveTeamId();
+  const [activePeriod] = useActivePeriod();
 
   const { data: teams = [] } = useQuery(teamsQO);
   const { data: athletes = [] } = useQuery(athletesQO);
@@ -166,8 +168,8 @@ function ProgramDeliveryPage() {
 
   const { data: content } = useQuery(sessionWorkoutContentQO(session?.workout_id ?? null));
   const roster = useMemo(
-    () => rosterForTeam(athletes, athleteTeams, teamId || null),
-    [athletes, athleteTeams, teamId],
+    () => rosterForTeam(athletes, athleteTeams, teamId || null, activePeriod),
+    [athletes, athleteTeams, teamId, activePeriod],
   );
   const { data: rackPersisted = [] } = useQuery(
     rackGroupsQO(teamId || null, session?.scheduled_date ?? null),

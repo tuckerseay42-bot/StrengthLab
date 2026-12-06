@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useActivePeriod } from "@/hooks/use-active-period";
+import { filterAthletes, emptyFilters } from "@/components/filters";
 import { useQuery } from "@tanstack/react-query";
 import {
   athletesQO,
@@ -53,7 +55,14 @@ function PerformanceDashboard() {
         r === "sport_coach",
     ) ?? false;
 
-  const { data: athletes = [] } = useQuery(athletesQO);
+  const { data: allAthletes = [] } = useQuery(athletesQO);
+  // The roster, the picker and the table follow the class period picked at the top of the page.
+  // Peer comparisons (percentiles) still use everyone, so a period doesn't change a score.
+  const [activePeriod] = useActivePeriod();
+  const athletes = useMemo(
+    () => filterAthletes(allAthletes, emptyFilters, null, undefined, activePeriod),
+    [allAthletes, activePeriod],
+  );
   const { data: tests = [] } = useQuery(testsQO);
   const { data: repMaxes = [] } = useQuery(repMaxesQO);
   const { data: lifts = [] } = useQuery(liftsQO);
@@ -64,12 +73,12 @@ function PerformanceDashboard() {
   const [mode, setMode] = useState<Mode>("athlete");
   const [athleteId, setAthleteId] = useState<string | null>(athleteFromSearch ?? null);
 
-  const athlete = athletes.find((a) => a.id === athleteId) ?? null;
+  const athlete = allAthletes.find((a) => a.id === athleteId) ?? null;
   const peers = useMemo(() => {
     if (!athlete) return [];
-    const sameTeam = athletes.filter((a) => a.team_id === athlete.team_id);
-    return sameTeam.length >= 4 ? sameTeam : athletes;
-  }, [athletes, athlete]);
+    const sameTeam = allAthletes.filter((a) => a.team_id === athlete.team_id);
+    return sameTeam.length >= 4 ? sameTeam : allAthletes;
+  }, [allAthletes, athlete]);
 
   if (permsLoading) return <div className="py-16 text-center text-muted-foreground">Loading…</div>;
 

@@ -30,6 +30,8 @@ export function rosterForTeam(
   athletes: Athlete[],
   athleteTeams: AthleteTeam[],
   teamId: string | null,
+  /** The class period picked at the top of the page (null = all periods). */
+  activePeriod?: string | null,
 ): Athlete[] {
   if (!teamId) return [];
   const byAthlete = new Map<string, Set<string>>();
@@ -38,7 +40,7 @@ export function rosterForTeam(
     s.add(at.team_id);
     byAthlete.set(at.athlete_id, s);
   }
-  return filterAthletes(athletes, emptyFilters, teamId, byAthlete);
+  return filterAthletes(athletes, emptyFilters, teamId, byAthlete, activePeriod);
 }
 
 export function chunk<T>(arr: T[], size: number): T[][] {
