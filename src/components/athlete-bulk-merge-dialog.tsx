@@ -73,32 +73,41 @@ export function BulkMergeDialog({
 
   const run = useMutation({
     mutationFn: async (items: MergePlan<Athlete>[]) => {
+      // One kid that can't be merged must not stop the rest: keep going, then list what failed.
       let done = 0;
+      const failed: string[] = [];
       setProgress(0);
-      try {
-        for (const m of items) {
+      for (const m of items) {
+        try {
           for (const d of m.drop) {
             const { error } = await supabase.rpc("merge_athletes", {
               _keep: m.keep.id,
               _drop: d.id,
             });
-            if (error) throw new Error(`${athleteDisplayName(m.keep)}: ${error.message}`);
+            if (error) throw error;
           }
           done += 1;
-          setProgress(done);
+        } catch (e) {
+          failed.push(`${athleteDisplayName(m.keep)} (${toUserMessage(e as Error)})`);
         }
-      } catch (e) {
-        throw Object.assign(e instanceof Error ? e : new Error(String(e)), { merged: done });
+        setProgress(done + failed.length);
       }
-      return done;
+      return { done, failed };
     },
-    onSuccess: (n) => {
-      toast.success(`Merged ${n} athlete${n === 1 ? "" : "s"}`);
+    onSuccess: ({ done, failed }) => {
       setConfirm(false);
-      onOpenChange(false);
+      if (!failed.length) {
+        toast.success(`Merged ${done} athlete${done === 1 ? "" : "s"}`);
+        onOpenChange(false);
+        return;
+      }
+      toast.error(
+        `Merged ${done}. ${failed.length} could not be merged and were left as they are: ${failed.join("; ")}`,
+        { duration: 15000 },
+      );
     },
-    onError: (e: Error & { merged?: number }) => {
-      toast.error(`${e.merged ?? 0} merged, then stopped: ${toUserMessage(e)}`);
+    onError: (e: Error) => {
+      toast.error(toUserMessage(e));
       setConfirm(false);
     },
     onSettled: () => {
@@ -110,6 +119,10 @@ export function BulkMergeDialog({
         "rep-maxes",
         "rep_maxes",
         "athlete-teams",
+        "weigh_ins",
+        "athlete_injuries",
+        "athlete_goals",
+        "acct",
       ]) {
         qc.invalidateQueries({ queryKey: [key] });
       }

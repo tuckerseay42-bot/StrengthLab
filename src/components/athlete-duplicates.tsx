@@ -148,7 +148,19 @@ function DuplicateReviewDialog({
       }
     },
     onSuccess: () => {
-      for (const key of ["athletes", "tests", "lifts", "attendance", "rep-maxes", "athlete-teams"]) {
+      for (const key of [
+        "athletes",
+        "tests",
+        "lifts",
+        "attendance",
+        "rep-maxes",
+        "rep_maxes",
+        "athlete-teams",
+        "weigh_ins",
+        "athlete_injuries",
+        "athlete_goals",
+        "acct",
+      ]) {
         qc.invalidateQueries({ queryKey: [key] });
       }
       toast.success("Athletes merged");
