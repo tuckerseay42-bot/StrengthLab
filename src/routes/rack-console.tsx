@@ -19,6 +19,9 @@ import {
   programPhasesQO,
   programCyclesQO,
   programSessionsQO,
+  programPhasesAllQO,
+  programCyclesAllQO,
+  programSessionsAllQO,
   athleteInjuriesQO,
   type Athlete,
   type Team,
@@ -40,6 +43,7 @@ import {
   exerciseLabels,
 } from "@/lib/training-resolver";
 import { Card } from "@/components/ui/card";
+import { mergeProgramWorkouts, sessionsAsProgramWorkouts } from "@/lib/program-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -2967,7 +2971,7 @@ function estimateRemaining(prescribed: Array<{ exercise: WorkoutExercise }>, don
  */
 function WeekDayPicker({
   athlete,
-  programWorkouts,
+  programWorkouts: legacyRows,
   workouts,
   programs,
   todayWorkoutId,
@@ -2980,21 +2984,39 @@ function WeekDayPicker({
   todayWorkoutId: string | null;
   onPick: (workoutId: string | null) => void;
 }) {
+  // Programs built in the Programs page keep their workouts in sessions, not in the old flat
+  // table, so both are read. Otherwise those programs never showed up here.
+  const { data: phasesAll = [] } = useQuery(programPhasesAllQO);
+  const { data: cyclesAll = [] } = useQuery(programCyclesAllQO);
+  const { data: sessionsAll = [] } = useQuery(programSessionsAllQO);
+  const programWorkouts = useMemo(
+    () =>
+      mergeProgramWorkouts(
+        legacyRows,
+        sessionsAsProgramWorkouts(phasesAll, cyclesAll, sessionsAll),
+      ),
+    [legacyRows, phasesAll, cyclesAll, sessionsAll],
+  );
   const [programId, setProgramId] = useState<string | null>(null);
   const [week, setWeek] = useState<number | null>(null);
   const workoutName = (id: string) => workouts.find((w) => w.id === id)?.name ?? "Workout";
 
-  // Only programs that actually have workouts, the kid's own first.
-  const choices = useMemo(() => {
-    const withWorkouts = new Set(programWorkouts.map((pw) => pw.program_id));
-    return programs
-      .filter((p) => withWorkouts.has(p.id))
-      .sort(
+  // Every program is listed: the kid's own first, then the ones with workouts. A program with no
+  // workouts yet is shown dimmed so the coach can see it exists.
+  const withWorkouts = useMemo(
+    () => new Set(programWorkouts.map((pw) => pw.program_id)),
+    [programWorkouts],
+  );
+  const choices = useMemo(
+    () =>
+      [...programs].sort(
         (a, b) =>
           Number(b.id === athlete.program_id) - Number(a.id === athlete.program_id) ||
+          Number(withWorkouts.has(b.id)) - Number(withWorkouts.has(a.id)) ||
           a.name.localeCompare(b.name),
-      );
-  }, [programs, programWorkouts, athlete.program_id]);
+      ),
+    [programs, withWorkouts, athlete.program_id],
+  );
 
   const rows = useMemo(
     () =>
@@ -3068,24 +3090,34 @@ function WeekDayPicker({
         <div>
           {step(1, "Pick your program")}
           <div className="space-y-1.5">
-            {choices.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setProgramId(p.id);
-                  setWeek(null);
-                }}
-                className={row}
-              >
-                <span className="truncate text-base font-bold">{p.name}</span>
-                {p.id === athlete.program_id && (
-                  <span className="shrink-0 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-primary">
-                    Your program
-                  </span>
-                )}
-              </button>
-            ))}
+            {choices.map((p) => {
+              const empty = !withWorkouts.has(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={empty}
+                  onClick={() => {
+                    setProgramId(p.id);
+                    setWeek(null);
+                  }}
+                  className={cn(row, empty && "cursor-not-allowed opacity-50 hover:bg-muted/20")}
+                >
+                  <span className="truncate text-base font-bold">{p.name}</span>
+                  {empty ? (
+                    <span className="shrink-0 text-[10px] font-semibold uppercase text-muted-foreground">
+                      No workouts yet
+                    </span>
+                  ) : (
+                    p.id === athlete.program_id && (
+                      <span className="shrink-0 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-primary">
+                        Your program
+                      </span>
+                    )
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

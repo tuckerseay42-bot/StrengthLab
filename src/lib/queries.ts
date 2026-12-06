@@ -782,6 +782,34 @@ export const programSessionsQO = (programId: string) =>
       return (data ?? []) as unknown as ProgramSession[];
     },
   });
+// Every phase, cycle and session in the organization at once, for the Training View picker.
+export const programPhasesAllQO = queryOptions({
+  queryKey: ["program_phases", "all"],
+  queryFn: async (): Promise<ProgramPhase[]> =>
+    fetchAll<ProgramPhase>(() =>
+      scoped(supabase.from("program_phases" as never).select("*"))
+        .order("position")
+        .order("id"),
+    ),
+});
+export const programCyclesAllQO = queryOptions({
+  queryKey: ["program_cycles", "all"],
+  queryFn: async (): Promise<ProgramCycle[]> =>
+    fetchAll<ProgramCycle>(() =>
+      scoped(supabase.from("program_cycles" as never).select("*"))
+        .order("position")
+        .order("id"),
+    ),
+});
+export const programSessionsAllQO = queryOptions({
+  queryKey: ["program_sessions", "all"],
+  queryFn: async (): Promise<ProgramSession[]> =>
+    fetchAll<ProgramSession>(() =>
+      scoped(supabase.from("program_sessions" as never).select("*"))
+        .order("position")
+        .order("id"),
+    ),
+});
 export const programVersionsQO = (programId: string) =>
   queryOptions({
     queryKey: ["program_versions", programId],
