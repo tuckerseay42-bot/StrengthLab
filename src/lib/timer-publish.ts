@@ -69,9 +69,17 @@ export async function loadTimerRows(orgId: string): Promise<TimerRowDb[]> {
   return must<TimerRowDb[]>(res as never, "Couldn't load the timer workouts");
 }
 
+export type PublishOptions = {
+  /** Skip workouts that were already published and haven't changed since (automatic publishing). */
+  onlyChanged?: boolean;
+  /** A program with no timer workouts left is not an error; its day list is tidied and that's it. */
+  allowEmpty?: boolean;
+};
+
 export async function publishProgram(
   programName: string,
   library: { id: string; name: string }[],
+  opts: PublishOptions = {},
 ): Promise<PublishReport> {
   const program = programName.trim();
   if (!program) {
@@ -82,7 +90,21 @@ export async function publishProgram(
   const rows = all
     .filter((r) => r.program === programName)
     .sort((a, b) => a.name.localeCompare(b.name));
-  if (!rows.length) throw new Error(`No timer workouts are in the program "${program}".`);
+  if (!rows.length) {
+    if (opts.allowEmpty) {
+      return {
+        program,
+        programCreated: false,
+        published: 0,
+        created: 0,
+        updated: 0,
+        placed: 0,
+        unplaced: [],
+        missingLifts: [],
+      };
+    }
+    throw new Error(`No timer workouts are in the program "${program}".`);
+  }
 
   // Exercise library match, by exact name only.
   const desiredById = new Map(rows.map((r) => [r.id, desiredFromTimer(r.data)]));
@@ -111,9 +133,15 @@ export async function publishProgram(
   let updated = 0;
   const hubIdFor = new Map<string, string>(); // timer id -> Hub workout id
 
+  let processed = 0;
   for (const r of rows) {
     const desired = desiredById.get(r.id)!;
     let hubId = r.hub_workout_id && alive.has(r.hub_workout_id) ? r.hub_workout_id : null;
+    if (opts.onlyChanged && hubId && r.published_hash === fingerprint(r.data)) {
+      hubIdFor.set(r.id, hubId); // already published and unchanged: nothing to copy
+      continue;
+    }
+    processed++;
     if (!hubId) {
       const res = await supabase
         .from("workouts")
@@ -404,7 +432,7 @@ export async function publishProgram(
   return {
     program: prog.name,
     programCreated,
-    published: rows.length,
+    published: processed,
     created,
     updated,
     placed: placed.length,

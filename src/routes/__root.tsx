@@ -343,8 +343,8 @@ function RootComponent() {
 
   const showApp = isPublic || authState === "signed-in";
   const useCoachShell = !athleteMode && !displayMode && !isPublic && authState === "signed-in";
-  // Training View: full screen width, no side tab, so more kids fit on one screen.
-  const wideMode = useCoachShell && pathname === "/rack-console";
+  // Training View and the full-screen timer: full screen width, no menu row, so more fits on screen.
+  const wideMode = useCoachShell && (pathname === "/rack-console" || pathname === "/timer-window");
 
   const inner = (
     <main

@@ -47,6 +47,7 @@ import { Route as TeamsRouteImport } from './routes/teams'
 import { Route as TestsRouteImport } from './routes/tests'
 import { Route as TestsImportExtractRouteImport } from './routes/tests-import-extract'
 import { Route as TimerRouteImport } from './routes/timer'
+import { Route as TimerWindowRouteImport } from './routes/timer-window'
 import { Route as TodayRouteImport } from './routes/today'
 import { Route as TrainingRouteImport } from './routes/training'
 import { Route as WeightRouteImport } from './routes/weight'
@@ -264,6 +265,11 @@ const TimerRoute = TimerRouteImport.update({
   path: '/timer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TimerWindowRoute = TimerWindowRouteImport.update({
+  id: '/timer-window',
+  path: '/timer-window',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TodayRoute = TodayRouteImport.update({
   id: '/today',
   path: '/today',
@@ -435,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/tests': typeof TestsRoute
   '/tests-import-extract': typeof TestsImportExtractRoute
   '/timer': typeof TimerRoute
+  '/timer-window': typeof TimerWindowRoute
   '/today': typeof TodayRoute
   '/training': typeof TrainingRouteWithChildren
   '/weight': typeof WeightRoute
@@ -501,6 +508,7 @@ export interface FileRoutesByTo {
   '/tests': typeof TestsRoute
   '/tests-import-extract': typeof TestsImportExtractRoute
   '/timer': typeof TimerRoute
+  '/timer-window': typeof TimerWindowRoute
   '/today': typeof TodayRoute
   '/weight': typeof WeightRoute
   '/workouts': typeof WorkoutsRouteWithChildren
@@ -567,6 +575,7 @@ export interface FileRoutesById {
   '/tests': typeof TestsRoute
   '/tests-import-extract': typeof TestsImportExtractRoute
   '/timer': typeof TimerRoute
+  '/timer-window': typeof TimerWindowRoute
   '/today': typeof TodayRoute
   '/training': typeof TrainingRouteWithChildren
   '/weight': typeof WeightRoute
@@ -635,6 +644,7 @@ export interface FileRouteTypes {
     | '/tests'
     | '/tests-import-extract'
     | '/timer'
+    | '/timer-window'
     | '/today'
     | '/training'
     | '/weight'
@@ -701,6 +711,7 @@ export interface FileRouteTypes {
     | '/tests'
     | '/tests-import-extract'
     | '/timer'
+    | '/timer-window'
     | '/today'
     | '/weight'
     | '/workouts'
@@ -766,6 +777,7 @@ export interface FileRouteTypes {
     | '/tests'
     | '/tests-import-extract'
     | '/timer'
+    | '/timer-window'
     | '/today'
     | '/training'
     | '/weight'
@@ -833,6 +845,7 @@ export interface RootRouteChildren {
   TestsRoute: typeof TestsRoute
   TestsImportExtractRoute: typeof TestsImportExtractRoute
   TimerRoute: typeof TimerRoute
+  TimerWindowRoute: typeof TimerWindowRoute
   TodayRoute: typeof TodayRoute
   TrainingRoute: typeof TrainingRouteWithChildren
   WeightRoute: typeof WeightRoute
@@ -1119,6 +1132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/timer-window': {
+      id: '/timer-window'
+      path: '/timer-window'
+      fullPath: '/timer-window'
+      preLoaderRoute: typeof TimerWindowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/today': {
       id: '/today'
       path: '/today'
@@ -1402,6 +1422,7 @@ const rootRouteChildren: RootRouteChildren = {
   TestsRoute: TestsRoute,
   TestsImportExtractRoute: TestsImportExtractRoute,
   TimerRoute: TimerRoute,
+  TimerWindowRoute: TimerWindowRoute,
   TodayRoute: TodayRoute,
   TrainingRoute: TrainingRouteWithChildren,
   WeightRoute: WeightRoute,
