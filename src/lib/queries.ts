@@ -11,6 +11,7 @@ function scoped<T extends { eq: (col: string, v: string) => T }>(q: T): T {
 }
 
 import { fetchAll } from "@/lib/fetch-all";
+import type { AttendanceEvent } from "@/lib/attendance-events";
 
 export type Athlete = {
   id: string;
@@ -433,6 +434,23 @@ export const weighInsQO = queryOptions({
     );
   },
 });
+
+// The attendance board's activity log for one day (recorded by database triggers).
+export const attendanceEventsQO = (date: string) =>
+  queryOptions({
+    queryKey: ["attendance_events", date],
+    queryFn: async (): Promise<AttendanceEvent[]> =>
+      fetchAll<AttendanceEvent>(() =>
+        scoped(
+          supabase
+            .from("attendance_events" as never)
+            .select("*")
+            .eq("session_date", date),
+        )
+          .order("created_at", { ascending: false })
+          .order("id"),
+      ),
+  });
 
 /** One athlete's weigh-ins. Shares the ["weigh_ins"] key prefix so a single invalidate refreshes both. */
 export const athleteWeighInsQO = (athleteId: string) =>

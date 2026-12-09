@@ -48,6 +48,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { downloadCSV } from "@/lib/domain";
+import { AttendanceActivity } from "@/components/attendance-activity";
 import { easternToday } from "@/lib/weigh-ins";
 import { toast } from "sonner";
 import { publicOrigin } from "@/lib/share-url";
@@ -511,6 +512,8 @@ function AttendancePage() {
           </CardContent>
         </Card>
       )}
+
+      <AttendanceActivity sessionDate={sessionDate} />
 
       <Card>
         <CardHeader className="pb-2">
